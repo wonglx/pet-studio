@@ -1,11 +1,11 @@
-import { Plus } from "lucide-react"
-
 import { PhoneHomeActions } from "@/components/layout/phone-home-actions"
-import { Button } from "@/components/ui/button"
+import { NewBookingButton } from "@/components/layout/new-booking-button"
 
 type PageHeaderProps = {
   title: string
   subtitle?: React.ReactNode
+  /** Extra buttons on the right (before New Booking) */
+  actions?: React.ReactNode
   /** Show the "New Booking" button (Home, Bookings, Pet Hotel). */
   showNewBooking?: boolean
   /** Show Lock + Settings buttons on phones (the tab bar has no Settings tab). */
@@ -21,6 +21,7 @@ export function PageHeader({
   subtitle,
   showNewBooking = false,
   showPhoneSettings = false,
+  actions,
 }: PageHeaderProps) {
   return (
     <header className="flex items-start justify-between gap-4">
@@ -30,21 +31,10 @@ export function PageHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        {actions}
         {showPhoneSettings ? <PhoneHomeActions /> : null}
 
-        {showNewBooking ? (
-          <>
-            {/* iPad: full button. The New Booking modal arrives in build step 5. */}
-            <Button className="hidden md:inline-flex">
-              <Plus className="size-5" strokeWidth={2} />
-              New Booking
-            </Button>
-            {/* Phone: round "+" */}
-            <Button size="icon-round" className="md:hidden" aria-label="New Booking">
-              <Plus className="size-6" strokeWidth={2} />
-            </Button>
-          </>
-        ) : null}
+        {showNewBooking ? <NewBookingButton /> : null}
       </div>
     </header>
   )

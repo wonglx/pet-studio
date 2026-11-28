@@ -1,0 +1,213 @@
+"use client"
+
+import { Pencil, Receipt, RotateCcw, UserRound } from "lucide-react"
+import Link from "next/link"
+import { useState } from "react"
+
+import { FormError } from "@/components/common/field"
+import { TagPill } from "@/components/common/tag-pill"
+import { serviceLabel } from "@/components/bookings/booking-card"
+import { CancelBookingDialog } from "@/components/bookings/cancel-booking-dialog"
+import { PetAvatar } from "@/components/pets/pet-avatar"
+import { useStaff } from "@/components/staff/staff-provider"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  CANCEL_REASON_LABEL,
+  bookingErrorMessage,
+  bookingTotal,
+  restoreBooking,
+  setBookingStatus,
+  statusText,
+  type Booking,
+} from "@/lib/bookings"
+import { formatDay, formatMoney, formatTime } from "@/lib/format"
+import { SIZE_LABEL } from "@/lib/pets"
+import { formatPhone } from "@/lib/phone"
+
+const STATUS_TONE = {
+  pending: "neutral",
+  confirmed: "accent",
+  in_progress: "warn",
+  done: "success",
+  checked_out: "success",
+  cancelled: "neutral",
+} as const
+
+/** Tap a booking: pet, service, time, staff, owner, reminder, price, and actions. */
+export function BookingDetailsDialog({
+  booking,
+  onClose,
+  onChanged,
+  onEdit,
+}: {
+  booking: Booking | null
+  onClose: () => void
+  /** Reload the calendar after a change */
+  onChanged: () => void
+  onEdit: (b: Booking) => void
+}) {
+  const { isOwner } = useStaff()
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true)
+    setError(null)
+    try {
+      await action()
+      onChanged()
+      onClose()
+    } catch (err) {
+      setError(bookingErrorMessage(err as { code?: string; message?: string }))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const b = booking
+  return (
+    <>
+      <Dialog open={Boolean(b) && !cancelOpen} onOpenChange={(o) => !o && (setError(null), onClose())}>
+        <DialogContent>
+          {b ? (
+            <div className="flex flex-col gap-4">
+              <DialogHeader className="flex-row items-center gap-3">
+                <PetAvatar name={b.pet.name} icon={b.pet.avatar_icon} color={b.pet.avatar_color} size={52} />
+                <div className="min-w-0">
+                  <DialogTitle>{b.pet.name}</DialogTitle>
+                  <DialogDescription className="mt-1">
+                    {[b.pet.breed, SIZE_LABEL[b.pet.size]].filter(Boolean).join(" · ")}
+                  </DialogDescription>
+                </div>
+              </DialogHeader>
+
+              <div className="flex flex-wrap gap-1.5">
+                <TagPill tone={STATUS_TONE[b.status]}>{statusText(b)}</TagPill>
+                {b.pet.allergies ? <TagPill tone="danger">Allergy: {b.pet.allergies}</TagPill> : null}
+                {b.pet.behaviour_notes ? <TagPill tone="warn">{b.pet.behaviour_notes}</TagPill> : null}
+              </div>
+
+              {b.status === "cancelled" ? (
+                <p className="rounded-lg bg-muted px-3.5 py-2.5 text-[13px] text-muted-foreground">
+                  Cancelled{b.cancelled_at ? ` on ${formatDay(b.cancelled_at)}` : ""}
+                  {b.cancel_reason ? ` · ${CANCEL_REASON_LABEL[b.cancel_reason]}` : ""}
+                  {b.cancel_note ? ` · ${b.cancel_note}` : ""}
+                </p>
+              ) : null}
+
+              <dl className="rounded-xl border border-border text-[14px]">
+                <Row label="Service">{serviceLabel(b)}</Row>
+                {b.kind === "hotel" ? (
+                  <>
+                    <Row label="Check-in">{`${formatDay(b.start_at)}, ${formatTime(b.start_at)}`}</Row>
+                    <Row label="Check-out">{`${formatDay(b.end_at)}, ${formatTime(b.end_at)}`}</Row>
+                    <Row label="Nights">{b.nights ?? "—"}</Row>
+                  </>
+                ) : (
+                  <Row label="Time">{`${formatDay(b.start_at)}, ${formatTime(b.start_at)}–${formatTime(b.end_at)}`}</Row>
+                )}
+                <Row label="Staff">{b.staff?.name ?? "Unassigned"}</Row>
+                <Row label="Owner">
+                  {b.customer.name} ·{" "}
+                  <a href={`tel:${b.customer.phone_e164}`} className="text-primary">
+                    {formatPhone(b.customer.phone_e164)}
+                  </a>
+                </Row>
+                <Row label="Reminder">
+                  {!b.whatsapp_reminder ? "Off" : b.reminder_sent_at ? `Sent ${formatDay(b.reminder_sent_at)}` : "On · not sent yet"}
+                </Row>
+                {b.notes ? <Row label="Notes">{b.notes}</Row> : null}
+                <Row label={b.kind === "hotel" ? `Room · ${b.nights ?? 1} night${(b.nights ?? 1) > 1 ? "s" : ""}` : "Bath"}>
+                  {formatMoney(b.base_price)}
+                </Row>
+                {b.booking_addons.map((a) => (
+                  <Row key={a.service.id} label={a.service.name}>
+                    {formatMoney(a.price)}
+                  </Row>
+                ))}
+                <Row label={<span className="font-bold text-foreground">Total</span>}>
+                  <span className="font-bold">{formatMoney(bookingTotal(b))}</span>
+                </Row>
+              </dl>
+
+              <FormError message={error} />
+
+              {/* Next step for this booking */}
+              {b.status === "pending" ? (
+                <Button disabled={busy} onClick={() => run(() => setBookingStatus(b.id, "confirmed"))}>
+                  Confirm booking
+                </Button>
+              ) : b.status === "confirmed" ? (
+                <Button disabled={busy} onClick={() => run(() => setBookingStatus(b.id, "in_progress"))}>
+                  {b.kind === "hotel" ? "Check in" : "Start bath"}
+                </Button>
+              ) : b.status === "in_progress" && b.kind === "bath" ? (
+                <Button disabled={busy} onClick={() => run(() => setBookingStatus(b.id, "done"))}>
+                  Mark as done
+                </Button>
+              ) : null}
+
+              <div className="grid grid-cols-3 gap-2">
+                <Button
+                  variant="secondary"
+                  disabled={b.status === "cancelled" || b.status === "checked_out"}
+                  onClick={() => onEdit(b)}
+                >
+                  <Pencil className="size-4" /> Edit
+                </Button>
+                <Button asChild variant="secondary">
+                  <Link href={`/customers?pet=${b.pet.id}`}>
+                    <UserRound className="size-4" /> Pet profile
+                  </Link>
+                </Button>
+                <Button asChild variant="secondary">
+                  <Link href={`/checkout?booking=${b.id}`}>
+                    <Receipt className="size-4" /> Checkout
+                  </Link>
+                </Button>
+              </div>
+
+              <DialogFooter className="sm:justify-stretch">
+                {b.status === "cancelled" ? (
+                  isOwner ? (
+                    <Button variant="secondary" className="w-full" disabled={busy} onClick={() => run(() => restoreBooking(b.id))}>
+                      <RotateCcw className="size-4" /> Restore booking
+                    </Button>
+                  ) : null
+                ) : ["pending", "confirmed", "in_progress"].includes(b.status) ? (
+                  <Button variant="destructive" className="w-full" onClick={() => setCancelOpen(true)}>
+                    Cancel booking
+                  </Button>
+                ) : null}
+              </DialogFooter>
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      {b ? (
+        <CancelBookingDialog
+          booking={b}
+          open={cancelOpen}
+          onOpenChange={setCancelOpen}
+          onCancelled={() => {
+            setCancelOpen(false)
+            onChanged()
+            onClose()
+          }}
+        />
+      ) : null}
+    </>
+  )
+}
+
+function Row({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-t border-line-soft px-4 py-2.5 first:border-t-0">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right">{children}</dd>
+    </div>
+  )
+}

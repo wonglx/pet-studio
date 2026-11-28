@@ -20,3 +20,35 @@ export function colorFromName(name: string): TagColor {
   for (const ch of name.trim().toLowerCase()) hash = (hash * 31 + ch.codePointAt(0)!) >>> 0
   return choices[hash % choices.length]
 }
+
+/** Strong colour as a background (dots). */
+export const TAG_STRONG_BG: Record<TagColor, string> = {
+  pink: "bg-tag-pink-strong",
+  peach: "bg-tag-peach-strong",
+  yellow: "bg-tag-yellow-strong",
+  mint: "bg-tag-mint-strong",
+  sky: "bg-tag-sky-strong",
+  lavender: "bg-tag-lavender-strong",
+  grey: "bg-tag-grey-strong",
+}
+
+/** Strong colour as the 6px left border of booking cards. */
+export const TAG_STRONG_BORDER: Record<TagColor, string> = {
+  pink: "border-l-tag-pink-strong",
+  peach: "border-l-tag-peach-strong",
+  yellow: "border-l-tag-yellow-strong",
+  mint: "border-l-tag-mint-strong",
+  sky: "border-l-tag-sky-strong",
+  lavender: "border-l-tag-lavender-strong",
+  grey: "border-l-tag-grey-strong",
+}
+
+export const TAG_LABEL: Record<TagColor, string> = {
+  pink: "Pink",
+  peach: "Peach",
+  yellow: "Yellow",
+  mint: "Mint",
+  sky: "Sky",
+  lavender: "Lavender",
+  grey: "Grey",
+}

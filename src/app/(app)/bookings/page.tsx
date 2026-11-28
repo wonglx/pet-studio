@@ -1,5 +1,6 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { PageHeader } from "@/components/layout/page-header"
+import { Suspense } from "react"
+
+import { BookingsScreen } from "./bookings-screen"
 
 export const metadata = { title: "Bookings · Joey's Pet Studio" }
 
@@ -8,10 +9,10 @@ export const metadata = { title: "Bookings · Joey's Pet Studio" }
 export const instant = false
 
 export default function BookingsPage() {
+  // Suspense: the screen reads ?new=1&pet=... from the address.
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Bookings" showNewBooking />
-      <ComingSoon step={5}>Week strip and day calendar with one column per staff member.</ComingSoon>
-    </div>
+    <Suspense fallback={<p className="text-[14px] text-muted-foreground">Loading…</p>}>
+      <BookingsScreen />
+    </Suspense>
   )
 }
