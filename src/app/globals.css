@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design tokens — Joey's Pet Studio (see CLAUDE.md section 3).
+ *
+ * How the CLAUDE.md token names map to Tailwind classes:
+ *   bg          #F2F2F7  -> bg-background   (page background)
+ *   card        #FFFFFF  -> bg-card
+ *   border      #EDEDF0  -> border-border   (inner row lines: border-line-soft)
+ *   text        #1C1C1E  -> text-foreground
+ *   muted       #6E6E73  -> text-muted-foreground
+ *   accent      #0A66D9  -> bg-primary / text-primary
+ *   accent-soft #E8F0FE  -> bg-accent (with text-accent-foreground = blue)
+ *   today-col   #EEF4FF  -> bg-today
+ *   success     #34C759  -> bg-success / text-success
+ *   danger      #FFF1F0 / #C4291C -> bg-danger-soft / text-danger
+ *   warn        #FFF4E5 / #9A5B00 -> bg-warn-soft / text-warn
+ *   Cancel button red #D70015 -> bg-destructive
+ *   Colour tags -> bg-tag-pink (soft fill), bg-tag-pink-strong (dot/border), etc.
+ *
+ * The app is light mode only, so there is no dark theme.
+ */
+
+@theme inline {
+  /* shadcn/ui colour slots, pointed at our palette */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Extra app colours */
+  --color-line-soft: #f2f2f5;
+  --color-today: #eef4ff;
+  --color-success: #34c759;
+  --color-danger: #c4291c;
+  --color-danger-soft: #fff1f0;
+  --color-warn: #9a5b00;
+  --color-warn-soft: #fff4e5;
+
+  /* Colour tags: soft fill + strong (dot / left border) */
+  --color-tag-pink: #fdecf1;
+  --color-tag-pink-strong: #f07a9b;
+  --color-tag-peach: #fff0e6;
+  --color-tag-peach-strong: #ff8a4c;
+  --color-tag-yellow: #fff6db;
+  --color-tag-yellow-strong: #f5b400;
+  --color-tag-mint: #e8f7f0;
+  --color-tag-mint-strong: #34c77b;
+  --color-tag-sky: #e8f1fd;
+  --color-tag-sky-strong: #3b82f6;
+  --color-tag-lavender: #f1edfc;
+  --color-tag-lavender-strong: #8b6cf0;
+  --color-tag-grey: #f2f2f4;
+  --color-tag-grey-strong: #aeaeb2;
+
+  /* Fonts: Inter, then Noto Sans SC for Chinese names */
+  --font-sans: var(--font-inter), var(--font-noto-sc), system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* Type scale */
+  --text-page-title: 26px;
+  --text-page-title--line-height: 32px;
+  --text-page-title--font-weight: 700;
+  --text-section-title: 18px;
+  --text-section-title--line-height: 24px;
+  --text-section-title--font-weight: 700;
+
+  /* Shape: inputs/buttons 12px (rounded-lg), cards 16px (rounded-xl) */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+}
+
+:root {
+  --radius: 12px;
+
+  --background: #f2f2f7;
+  --foreground: #1c1c1e;
+  --card: #ffffff;
+  --card-foreground: #1c1c1e;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1e;
+  --primary: #0a66d9;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f7;
+  --secondary-foreground: #1c1c1e;
+  --muted: #f2f2f7;
+  --muted-foreground: #6e6e73;
+  --accent: #e8f0fe;
+  --accent-foreground: #0a66d9;
+  --destructive: #d70015;
+  --border: #ededf0;
+  --input: #ededf0;
+  --ring: #0a66d9;
+}
+
+/* Section labels: 12px, bold, uppercase, spaced, grey */
+@utility section-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground text-sm antialiased;
+    overscroll-behavior: none;
+  }
+}
