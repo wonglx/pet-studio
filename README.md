@@ -59,6 +59,7 @@ as in `.env.local`: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISH
 - `src/components/layout/`: sidebar, phone tab bar, page header
 - `src/components/staff/`: PIN pad, staff avatar, sign-in state and auto-lock
 - `src/components/bookings/`: calendar (day / week / month), booking card, details, cancel, New Booking window
+- `src/components/hotel/`: Pet Hotel room timeline (`RoomTimeline`)
 - `src/components/customers/`, `src/components/pets/`: customer list, pet profile, forms, `PetAvatar`
 - `src/components/common/`: small shared parts (`TagPill`, `SegmentedControl`, form fields)
 - `src/lib/`: helpers for phone numbers, dates/money, pets, and reading/saving data

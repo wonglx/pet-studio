@@ -1,5 +1,4 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { PageHeader } from "@/components/layout/page-header"
+import { HotelScreen } from "./hotel-screen"
 
 export const metadata = { title: "Pet Hotel · Joey's Pet Studio" }
 
@@ -8,10 +7,5 @@ export const metadata = { title: "Pet Hotel · Joey's Pet Studio" }
 export const instant = false
 
 export default function PetHotelPage() {
-  return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Pet Hotel" showNewBooking />
-      <ComingSoon step={6}>Room timeline for the week, with a live now line.</ComingSoon>
-    </div>
-  )
+  return <HotelScreen />
 }

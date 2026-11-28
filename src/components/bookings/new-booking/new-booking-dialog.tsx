@@ -57,6 +57,9 @@ type Props = {
   editing?: Booking | null
   initialPetId?: string | null
   initialDate?: string
+  /** Open on Hotel with this room chosen (e.g. tapping an empty room) */
+  initialKind?: "bath" | "hotel"
+  initialRoomId?: string | null
   onSaved: (info: { id: string; date: string }) => void
 }
 
@@ -86,16 +89,16 @@ function StepTitle({ n, children }: { n?: string; children: React.ReactNode }) {
   )
 }
 
-function BookingForm({ setup, editing, initialPetId, initialDate, onSaved }: Props) {
+function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, initialRoomId, onSaved }: Props) {
   const { staff: me } = useStaff()
   const today = klDate()
   const startDate = editing ? klDate(editing.start_at) : initialDate && initialDate > today ? initialDate : today
 
   // ---- What staff choose -------------------------------------------------
   const [petId, setPetId] = useState<string | null>(editing?.pet.id ?? initialPetId ?? null)
-  const [kind, setKind] = useState<"bath" | "hotel">(editing?.kind ?? "bath")
+  const [kind, setKind] = useState<"bath" | "hotel">(editing?.kind ?? initialKind ?? "bath")
   const [staffId, setStaffId] = useState<string | null>(editing ? editing.staff_id : me.id)
-  const [roomId, setRoomId] = useState<string | null>(editing?.room_id ?? null)
+  const [roomId, setRoomId] = useState<string | null>(editing?.room_id ?? initialRoomId ?? null)
   const [bathDate, setBathDate] = useState(startDate)
   const [bathTime, setBathTime] = useState<string | null>(editing?.kind === "bath" ? klTime(editing.start_at) : null)
   const [inDate, setInDate] = useState(startDate)
