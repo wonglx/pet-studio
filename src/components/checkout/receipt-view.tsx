@@ -6,7 +6,7 @@ import { formatDay, formatMoney, formatTime } from "@/lib/format"
 import { formatPhone } from "@/lib/phone"
 
 /** The receipt shown after a payment (or for a booking that is already paid). */
-export function ReceiptView({ invoice, note, actions }: { invoice: Invoice; note?: string; actions: React.ReactNode }) {
+export function ReceiptView({ invoice, note, footer, actions }: { invoice: Invoice; note?: string; footer?: string; actions: React.ReactNode }) {
   return (
     <section className="mx-auto flex w-full max-w-[440px] flex-col gap-4 rounded-xl border border-border bg-card p-6">
       <div className="flex flex-col items-center gap-2 text-center">
@@ -46,6 +46,7 @@ export function ReceiptView({ invoice, note, actions }: { invoice: Invoice; note
           <dd className="text-[22px] font-bold tabular-nums">{formatMoney(invoice.total)}</dd>
         </div>
       </dl>
+      {footer ? <p className="text-center text-[13px] text-muted-foreground">{footer}</p> : null}
       {note ? <p className="rounded-lg bg-muted px-3.5 py-2.5 text-center text-[13px] text-muted-foreground">{note}</p> : null}
       <div className="flex flex-col gap-2 sm:flex-row">{actions}</div>
     </section>

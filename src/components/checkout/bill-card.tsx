@@ -38,6 +38,7 @@ export function BillCard({
   onCharge,
   busy,
   error,
+  enabledMethods,
 }: {
   customer: BillCustomer | null
   onChangeCustomer?: () => void
@@ -52,7 +53,10 @@ export function BillCard({
   onCharge: () => void
   busy: boolean
   error: string | null
+  /** Payment methods switched on in Settings (all if not given) */
+  enabledMethods?: Record<PaymentMethod, boolean>
 }) {
+  const methods = (Object.keys(PAYMENT_LABEL) as PaymentMethod[]).filter((m) => !enabledMethods || enabledMethods[m])
   const { subtotal, discount, total } = billTotals(lines, discountPercent)
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
@@ -146,8 +150,8 @@ export function BillCard({
       </dl>
 
       {/* Payment method: 2x2 on iPad, one row on phone */}
-      <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-4 gap-2 md:grid-cols-2">
-        {(Object.keys(PAYMENT_LABEL) as PaymentMethod[]).map((m) => {
+      <div role="radiogroup" aria-label="Payment method" className={cn("grid gap-2 md:grid-cols-2", methods.length >= 4 ? "grid-cols-4" : methods.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+        {methods.map((m) => {
           const Icon = METHOD_ICON[m]
           return (
             <button

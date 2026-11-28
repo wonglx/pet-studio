@@ -1,6 +1,8 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { PageHeader } from "@/components/layout/page-header"
+import { Suspense } from "react"
+
 import { OwnerOnly } from "@/components/staff/owner-only"
+
+import { SettingsScreen } from "./settings-screen"
 
 export const metadata = { title: "Settings · Joey's Pet Studio" }
 
@@ -9,12 +11,12 @@ export const metadata = { title: "Settings · Joey's Pet Studio" }
 export const instant = false
 
 export default function SettingsPage() {
+  // Only the owner can open Settings (the database checks this too).
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Settings" />
-      <OwnerOnly>
-        <ComingSoon step={8}>Shop details, opening hours, prices, rooms, staff and WhatsApp.</ComingSoon>
-      </OwnerOnly>
-    </div>
+    <OwnerOnly>
+      <Suspense fallback={<p className="text-[14px] text-muted-foreground">Loading…</p>}>
+        <SettingsScreen />
+      </Suspense>
+    </OwnerOnly>
   )
 }

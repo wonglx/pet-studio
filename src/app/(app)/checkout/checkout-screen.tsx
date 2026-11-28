@@ -32,6 +32,7 @@ import {
   type PaymentMethod,
 } from "@/lib/checkout"
 import type { MemberLevel } from "@/lib/customers"
+import { ALL_METHODS_ON, getSetting, type PaymentMethodSettings, type ReceiptSettings } from "@/lib/settings"
 import { formatMoney } from "@/lib/format"
 import type { PetSize } from "@/lib/pets"
 
@@ -80,6 +81,8 @@ export function CheckoutScreen() {
   const [discounts, setDiscounts] = useState<Record<MemberLevel, number>>({ none: 0, vip: 0, vvip: 0 })
   const [pets, setPets] = useState<PickPet[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [enabledMethods, setEnabledMethods] = useState<PaymentMethodSettings>(ALL_METHODS_ON)
+  const [receiptFooter, setReceiptFooter] = useState("")
 
   const [booking, setBooking] = useState<Booking | null>(null)
   const [customer, setCustomer] = useState<BillCustomer | null>(null)
@@ -94,11 +97,19 @@ export function CheckoutScreen() {
   const [receipt, setReceipt] = useState<{ invoice: Invoice; justPaid: boolean } | null>(null)
 
   useEffect(() => {
-    Promise.all([getBookingSetup(), getMemberDiscounts(), listPickPets()])
-      .then(([s, d, p]) => {
+    Promise.all([
+      getBookingSetup(),
+      getMemberDiscounts(),
+      listPickPets(),
+      getSetting<PaymentMethodSettings>("payment_methods", ALL_METHODS_ON),
+      getSetting<ReceiptSettings>("receipt", { footer: "" }),
+    ])
+      .then(([s, d, p, m, r]) => {
         setSetup(s)
         setDiscounts(d)
         setPets(p)
+        setEnabledMethods(m)
+        setReceiptFooter(r.footer)
       })
       .catch((e: { message?: string }) => setLoadError(e?.message ?? "unknown error"))
   }, [])
@@ -180,6 +191,7 @@ export function CheckoutScreen() {
         <PageHeader title="Checkout" />
         <ReceiptView
           invoice={receipt.invoice}
+          footer={receiptFooter}
           note={
             receipt.justPaid
               ? sendReceipt
@@ -239,6 +251,7 @@ export function CheckoutScreen() {
               onCharge={() => setConfirming(true)}
               busy={busy || booking?.status === "cancelled"}
               error={error}
+              enabledMethods={enabledMethods}
             />
           </div>
         </div>
