@@ -10,6 +10,8 @@ You need Node.js 20 or newer.
 npm install
 ```
 
+Copy `.env.example` to `.env.local` and fill in your Supabase Project URL and publishable key.
+
 ```bash
 npm run dev
 ```
@@ -31,15 +33,30 @@ In your Supabase project, open **SQL Editor**, then for each file below: open th
 1. `supabase/migrations/20261128000001_tables.sql`: creates the tables
 2. `supabase/migrations/20261128000002_security.sql`: turns on Row Level Security
 3. `supabase/seed.sql`: adds sample data (8 rooms, prices, staff, a few customers and pets)
+4. `supabase/migrations/20261128000003_staff_pin.sql`: staff PIN login (step 3)
 
 After file 3 you should see a small table of counts (rooms 8, pets 5, and so on).
 The prices and PINs in the seed file are examples: change them before the shop uses the app.
+
+## Signing in
+
+1. **Once per iPad:** sign in with the shop account (Supabase > Authentication > Users).
+2. **Each staff member:** tap your name and enter your 4-digit PIN.
+3. The iPad locks after 10 minutes without a tap, or when someone presses the lock button.
+
+## Deploying on Vercel
+
+In the Vercel project, open Settings > Environment Variables and add the same two values
+as in `.env.local`: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
 ## Where things are
 
 - `src/app/globals.css`: colours, fonts, sizes (the design tokens)
 - `src/app/(app)/`: one folder per screen (Home, Bookings, Pet Hotel, ...)
 - `src/components/layout/`: sidebar, phone tab bar, page header
+- `src/components/staff/`: PIN pad, staff avatar, sign-in state and auto-lock
+- `src/app/sign-in/`, `src/app/lock/`: shop sign-in and PIN screens
+- `src/proxy.ts`: sends signed-out iPads to the sign-in page
 - `src/components/ui/`: shadcn/ui building blocks (buttons, switches, ...)
 - `supabase/`: database tables, security rules and sample data
 - `public/logo.svg`: shop logo (placeholder; replace with the real logo)

@@ -1,15 +1,21 @@
 "use client"
 
+import { Lock } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { ShopLogo } from "@/components/layout/shop-logo"
+import { StaffAvatar } from "@/components/staff/staff-avatar"
+import { useStaff } from "@/components/staff/staff-provider"
+import { Button } from "@/components/ui/button"
 import { NAV_ITEMS, isActive } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
 /** iPad / desktop sidebar (220px). Hidden below 768px, where the bottom tab bar is used. */
 export function Sidebar() {
   const pathname = usePathname()
+  const { staff, isOwner, lock } = useStaff()
+  const items = NAV_ITEMS.filter((item) => !item.ownerOnly || isOwner)
 
   return (
     <aside className="hidden w-[220px] shrink-0 flex-col border-r border-border bg-card md:flex">
@@ -20,7 +26,7 @@ export function Sidebar() {
       </div>
 
       <nav aria-label="Main" className="flex flex-col gap-1 px-3">
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const active = isActive(item, pathname)
           const Icon = item.icon
           return (
@@ -41,6 +47,18 @@ export function Sidebar() {
           )
         })}
       </nav>
+
+      {/* Who is signed in + Lock */}
+      <div className="mt-auto flex items-center gap-3 border-t border-border px-4 py-4">
+        <StaffAvatar name={staff.name} size={38} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14px] font-semibold">{staff.name}</p>
+          <p className="text-[12px] text-muted-foreground">{isOwner ? "Owner" : "Staff"}</p>
+        </div>
+        <Button variant="secondary" size="icon" onClick={lock} aria-label="Lock">
+          <Lock className="size-5" strokeWidth={1.75} />
+        </Button>
+      </div>
     </aside>
   )
 }

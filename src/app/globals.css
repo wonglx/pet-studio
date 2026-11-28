@@ -81,6 +81,16 @@
   --text-section-title--line-height: 24px;
   --text-section-title--font-weight: 700;
 
+  /* Wrong-PIN shake */
+  --animate-shake: shake 0.4s ease-in-out;
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
   /* Shape: inputs/buttons 12px (rounded-lg), cards 16px (rounded-xl) */
   --radius-sm: 8px;
   --radius-md: 10px;

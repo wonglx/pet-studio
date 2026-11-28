@@ -1,6 +1,6 @@
-import Link from "next/link"
-import { Plus, Settings } from "lucide-react"
+import { Plus } from "lucide-react"
 
+import { PhoneHomeActions } from "@/components/layout/phone-home-actions"
 import { Button } from "@/components/ui/button"
 
 type PageHeaderProps = {
@@ -8,7 +8,7 @@ type PageHeaderProps = {
   subtitle?: React.ReactNode
   /** Show the "New Booking" button (Home, Bookings, Pet Hotel). */
   showNewBooking?: boolean
-  /** Show a Settings button on phones (the tab bar has no Settings tab). */
+  /** Show Lock + Settings buttons on phones (the tab bar has no Settings tab). */
   showPhoneSettings?: boolean
 }
 
@@ -30,13 +30,7 @@ export function PageHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        {showPhoneSettings ? (
-          <Button asChild variant="secondary" size="icon-round" className="md:hidden">
-            <Link href="/settings" aria-label="Settings">
-              <Settings className="size-5" strokeWidth={1.75} />
-            </Link>
-          </Button>
-        ) : null}
+        {showPhoneSettings ? <PhoneHomeActions /> : null}
 
         {showNewBooking ? (
           <>

@@ -16,6 +16,8 @@ export type NavItem = {
   icon: LucideIcon
   /** Hidden from the phone tab bar (Settings opens from the Home header there) */
   desktopOnly?: boolean
+  /** Only shown when the owner is signed in */
+  ownerOnly?: boolean
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -24,7 +26,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/hotel", label: "Pet Hotel", shortLabel: "Hotel", icon: Hotel },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/checkout", label: "Checkout", icon: Receipt },
-  { href: "/settings", label: "Settings", icon: Settings, desktopOnly: true },
+  { href: "/settings", label: "Settings", icon: Settings, desktopOnly: true, ownerOnly: true },
 ]
 
 /** True when `pathname` is this nav item's page (or a page inside it). */
