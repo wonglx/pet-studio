@@ -1,5 +1,6 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { PageHeader } from "@/components/layout/page-header"
+import { Suspense } from "react"
+
+import { CheckoutScreen } from "./checkout-screen"
 
 export const metadata = { title: "Checkout · Joey's Pet Studio" }
 
@@ -8,10 +9,10 @@ export const metadata = { title: "Checkout · Joey's Pet Studio" }
 export const instant = false
 
 export default function CheckoutPage() {
+  // Suspense: the screen reads ?booking= or ?pet= from the address.
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Checkout" />
-      <ComingSoon step={7}>Pick items, see the bill and record the payment.</ComingSoon>
-    </div>
+    <Suspense fallback={<p className="text-[14px] text-muted-foreground">Loading…</p>}>
+      <CheckoutScreen />
+    </Suspense>
   )
 }

@@ -37,6 +37,7 @@ In your Supabase project, open **SQL Editor**, then for each file below: open th
 5. `supabase/migrations/20261128000004_pin_only.sql`: PIN only, no "choose your name" step
 6. `supabase/migrations/20261128000005_table_permissions.sql`: what the signed-in app may do with each table
 7. `supabase/migrations/20261128000006_bookings.sql`: booking prices, create / edit / cancel / restore (step 5)
+8. `supabase/migrations/20261128000007_checkout.sql`: record payments with member discount (step 7)
 
 After file 3 you should see a small table of counts (rooms 8, pets 5, and so on).
 The prices and PINs in the seed file are examples: change them before the shop uses the app.
@@ -59,6 +60,7 @@ as in `.env.local`: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISH
 - `src/components/layout/`: sidebar, phone tab bar, page header
 - `src/components/staff/`: PIN pad, staff avatar, sign-in state and auto-lock
 - `src/components/bookings/`: calendar (day / week / month), booking card, details, cancel, New Booking window
+- `src/components/checkout/`: item cards, bill, receipt
 - `src/components/hotel/`: Pet Hotel room timeline (`RoomTimeline`)
 - `src/components/customers/`, `src/components/pets/`: customer list, pet profile, forms, `PetAvatar`
 - `src/components/common/`: small shared parts (`TagPill`, `SegmentedControl`, form fields)

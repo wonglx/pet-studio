@@ -1,0 +1,290 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useEffect, useState } from "react"
+
+import { PetPicker } from "@/components/bookings/new-booking/pet-picker"
+import { BillCard, type BillCustomer } from "@/components/checkout/bill-card"
+import { ItemCatalog, type CatalogItem } from "@/components/checkout/item-catalog"
+import { ReceiptView } from "@/components/checkout/receipt-view"
+import { PageHeader } from "@/components/layout/page-header"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  getBooking,
+  getBookingSetup,
+  listPickPets,
+  type Booking,
+  type BookingSetup,
+  type PickPet,
+} from "@/lib/bookings"
+import {
+  PAYMENT_LABEL,
+  billTotals,
+  getBookingInvoice,
+  getInvoice,
+  getMemberDiscounts,
+  paymentErrorMessage,
+  recordPayment,
+  type BillLine,
+  type Invoice,
+  type PaymentMethod,
+} from "@/lib/checkout"
+import type { MemberLevel } from "@/lib/customers"
+import { formatMoney } from "@/lib/format"
+import type { PetSize } from "@/lib/pets"
+
+/** The bill lines for a booking, at the prices saved on the booking. */
+function linesFromBooking(b: Booking, setup: BookingSetup): BillLine[] {
+  const lines: BillLine[] = []
+  if (b.kind === "bath") {
+    const svc = setup.services.find((s) => s.kind === "bath" && s.size === b.pet.size)
+    lines.push({ key: svc ? `svc:${svc.id}` : "booking:base", description: svc?.name ?? "Bath", qty: 1, unit_price: Number(b.base_price) })
+  } else {
+    const nights = b.nights ?? 1
+    const room = setup.rooms.find((r) => r.code === b.room?.code)
+    lines.push({
+      key: room ? `room:${room.room_type.code}` : "booking:base",
+      description: `Hotel · ${b.room?.code ?? ""}${room ? ` · ${room.room_type.label}` : ""} (per night)`,
+      qty: nights,
+      unit_price: Math.round((Number(b.base_price) / nights) * 100) / 100,
+    })
+  }
+  for (const a of b.booking_addons) {
+    lines.push({ key: `svc:${a.service.id}`, description: a.service.name, qty: 1, unit_price: Number(a.price) })
+  }
+  return lines
+}
+
+function customerFromPet(p: PickPet): BillCustomer {
+  return {
+    id: p.customer.id,
+    name: p.customer.name,
+    phone_e164: p.customer.phone_e164,
+    member_level: p.customer.member_level,
+    petName: p.name,
+    allergies: p.allergies,
+    behaviour: p.behaviour_notes,
+  }
+}
+
+export function CheckoutScreen() {
+  const router = useRouter()
+  const pathname = usePathname()
+  const params = useSearchParams()
+  const bookingId = params.get("booking")
+  const petId = params.get("pet")
+
+  const [setup, setSetup] = useState<BookingSetup | null>(null)
+  const [discounts, setDiscounts] = useState<Record<MemberLevel, number>>({ none: 0, vip: 0, vvip: 0 })
+  const [pets, setPets] = useState<PickPet[] | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+
+  const [booking, setBooking] = useState<Booking | null>(null)
+  const [customer, setCustomer] = useState<BillCustomer | null>(null)
+  const [size, setSize] = useState<PetSize>("small")
+  const [lines, setLines] = useState<BillLine[]>([])
+  const [method, setMethod] = useState<PaymentMethod | null>(null)
+  const [sendReceipt, setSendReceipt] = useState(true)
+  const [choosing, setChoosing] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [receipt, setReceipt] = useState<{ invoice: Invoice; justPaid: boolean } | null>(null)
+
+  useEffect(() => {
+    Promise.all([getBookingSetup(), getMemberDiscounts(), listPickPets()])
+      .then(([s, d, p]) => {
+        setSetup(s)
+        setDiscounts(d)
+        setPets(p)
+      })
+      .catch((e: { message?: string }) => setLoadError(e?.message ?? "unknown error"))
+  }, [])
+
+  // Opened from a booking: fill the bill (or show the receipt if it is already paid)
+  useEffect(() => {
+    if (!bookingId || !setup) return
+    let cancelled = false
+    Promise.all([getBooking(bookingId), getBookingInvoice(bookingId)])
+      .then(([b, paid]) => {
+        if (cancelled || !b) return
+        if (paid) return setReceipt({ invoice: paid, justPaid: false })
+        setBooking(b)
+        setSize(b.pet.size)
+        setLines(linesFromBooking(b, setup))
+        setCustomer({
+          id: b.customer.id,
+          name: b.customer.name,
+          phone_e164: b.customer.phone_e164,
+          member_level: b.customer.member_level,
+          petName: b.pet.name,
+          allergies: b.pet.allergies,
+          behaviour: b.pet.behaviour_notes,
+        })
+      })
+      .catch((e: { message?: string }) => !cancelled && setLoadError(e?.message ?? "unknown error"))
+    return () => {
+      cancelled = true
+    }
+  }, [bookingId, setup])
+
+  // Opened from a pet profile: that pet's owner
+  const fromPet = !bookingId && petId ? pets?.find((p) => p.id === petId) : undefined
+  const shownCustomer = customer ?? (fromPet ? customerFromPet(fromPet) : null)
+  const shownSize = customer || !fromPet ? size : fromPet.size
+
+  const discountPercent = shownCustomer ? discounts[shownCustomer.member_level] : 0
+  const { total } = billTotals(lines, discountPercent)
+
+  function toggle(item: CatalogItem) {
+    setLines((ls) =>
+      ls.some((l) => l.key === item.key)
+        ? ls.filter((l) => l.key !== item.key)
+        : [...ls, { key: item.key, description: item.description, qty: 1, unit_price: item.price }]
+    )
+  }
+
+  async function charge() {
+    if (!shownCustomer || !method) return
+    setBusy(true)
+    setError(null)
+    try {
+      const id = await recordPayment({ bookingId: booking?.id ?? null, customerId: shownCustomer.id, lines, method, sendReceipt })
+      const invoice = await getInvoice(id)
+      setConfirming(false)
+      if (invoice) setReceipt({ invoice, justPaid: true })
+    } catch (err) {
+      setConfirming(false)
+      setError(paymentErrorMessage(err as { code?: string; message?: string }))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function startOver() {
+    setReceipt(null)
+    setBooking(null)
+    setCustomer(null)
+    setLines([])
+    setMethod(null)
+    setSendReceipt(true)
+    setError(null)
+    router.replace(pathname, { scroll: false })
+  }
+
+  if (receipt) {
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader title="Checkout" />
+        <ReceiptView
+          invoice={receipt.invoice}
+          note={
+            receipt.justPaid
+              ? sendReceipt
+                ? "The receipt will be sent on WhatsApp once WhatsApp is connected."
+                : undefined
+              : "This booking is already paid."
+          }
+          actions={
+            <>
+              <Button className="flex-1" onClick={startOver}>
+                New checkout
+              </Button>
+              <Button asChild variant="secondary" className="flex-1">
+                <Link href="/bookings">Bookings</Link>
+              </Button>
+            </>
+          }
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Checkout"
+        subtitle={booking ? `${booking.pet.name} · ${booking.kind === "hotel" ? "Hotel" : "Bath"} booking` : "Walk-in or product sale"}
+      />
+
+      {loadError ? (
+        <p className="rounded-lg bg-danger-soft px-3.5 py-3 text-[13px] text-danger">
+          Could not load checkout. Check the internet connection and reload.
+          <span className="mt-1 block text-[12px] opacity-80">Details: {loadError}</span>
+        </p>
+      ) : null}
+      {booking?.status === "cancelled" ? (
+        <p className="rounded-lg bg-warn-soft px-3.5 py-3 text-[14px] text-warn">This booking is cancelled, so it can&apos;t be paid.</p>
+      ) : null}
+
+      {!setup ? (
+        <p className="text-[14px] text-muted-foreground">Loading…</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] md:items-start">
+          <ItemCatalog setup={setup} size={shownSize} onSizeChange={setSize} lines={lines} onToggle={toggle} />
+          <div className="md:sticky md:top-0">
+            <BillCard
+              customer={shownCustomer}
+              onChangeCustomer={booking ? undefined : () => setChoosing(true)}
+              lines={lines}
+              onQty={(key, qty) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, qty } : l)))}
+              onRemove={(key) => setLines((ls) => ls.filter((l) => l.key !== key))}
+              discountPercent={discountPercent}
+              method={method}
+              onMethod={setMethod}
+              sendReceipt={sendReceipt}
+              onSendReceipt={setSendReceipt}
+              onCharge={() => setConfirming(true)}
+              busy={busy || booking?.status === "cancelled"}
+              error={error}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Choose who is paying (walk-ins) */}
+      <Dialog open={choosing} onOpenChange={setChoosing}>
+        <DialogContent className="flex h-[min(640px,90dvh)] flex-col">
+          <DialogHeader>
+            <DialogTitle>Choose customer</DialogTitle>
+            <DialogDescription>Search by pet, owner or phone.</DialogDescription>
+          </DialogHeader>
+          <PetPicker
+            pets={pets}
+            recentIds={[]}
+            selectedId={null}
+            onSelect={(p) => {
+              setCustomer(customerFromPet(p))
+              setSize(p.size)
+              setChoosing(false)
+            }}
+            onAddNew={() => router.push("/customers")}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* Phase 1: staff confirm the customer has paid */}
+      <Dialog open={confirming} onOpenChange={(o) => !busy && setConfirming(o)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Did the customer pay?</DialogTitle>
+            <DialogDescription className="text-[15px]">
+              {formatMoney(total)} by {method ? PAYMENT_LABEL[method] : ""}
+              {shownCustomer ? ` · ${shownCustomer.name}` : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="secondary" disabled={busy} onClick={() => setConfirming(false)}>
+              Not yet
+            </Button>
+            <Button disabled={busy} onClick={charge}>
+              {busy ? "Recording…" : "Yes, record payment"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
