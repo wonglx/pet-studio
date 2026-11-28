@@ -6,22 +6,20 @@
 --
 -- !! PRICES ARE EXAMPLES. Change them to Joey's real prices (Settings,
 --    step 8, or edit the numbers here before running).
--- !! SAMPLE PINS: Joey 1234, Mei 2222, Aina 3333. Change them before
---    the shop starts using the app.
+-- !! SAMPLE PIN: Joey 1234. Change it before the shop starts using the app.
 -- !! Customers and phone numbers below are made up, for testing.
 -- =====================================================================
 
 begin;
 
 -- ---------------------------------------------------------------------
--- Staff. crypt(...) turns the PIN into a hash; the PIN itself is not saved.
+-- Staff: one user (the owner). crypt(...) turns the PIN into a hash;
+-- the PIN itself is not saved.
 -- ---------------------------------------------------------------------
 insert into public.staff (name, role, pin_hash)
 select v.name, v.role, extensions.crypt(v.pin, extensions.gen_salt('bf'))
 from (values
-  ('Joey', 'owner', '1234'),
-  ('Mei',  'staff', '2222'),
-  ('Aina', 'staff', '3333')
+  ('Joey', 'owner', '1234')
 ) as v(name, role, pin)
 where not exists (select 1 from public.staff s where s.name = v.name);
 
@@ -150,7 +148,7 @@ commit;
 
 -- ---------------------------------------------------------------------
 -- Check: this table should appear under "Results" after you press Run.
--- Expected: staff 3, room_types 4, rooms 8, services 11, settings 6,
+-- Expected: staff 1, room_types 4, rooms 8, services 11, settings 6,
 --           customers 4, pets 5
 -- ---------------------------------------------------------------------
 select 'staff' as "table", count(*) from public.staff

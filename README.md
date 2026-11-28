@@ -34,6 +34,7 @@ In your Supabase project, open **SQL Editor**, then for each file below: open th
 2. `supabase/migrations/20261128000002_security.sql`: turns on Row Level Security
 3. `supabase/seed.sql`: adds sample data (8 rooms, prices, staff, a few customers and pets)
 4. `supabase/migrations/20261128000003_staff_pin.sql`: staff PIN login (step 3)
+5. `supabase/migrations/20261128000004_pin_only.sql`: PIN only, no "choose your name" step
 
 After file 3 you should see a small table of counts (rooms 8, pets 5, and so on).
 The prices and PINs in the seed file are examples: change them before the shop uses the app.
@@ -41,7 +42,7 @@ The prices and PINs in the seed file are examples: change them before the shop u
 ## Signing in
 
 1. **Once per iPad:** sign in with the shop account (Supabase > Authentication > Users).
-2. **Each staff member:** tap your name and enter your 4-digit PIN.
+2. **Every time:** the app opens straight to the PIN pad. Enter your 4-digit PIN.
 3. The iPad locks after 10 minutes without a tap, or when someone presses the lock button.
 
 ## Deploying on Vercel

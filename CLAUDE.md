@@ -13,7 +13,8 @@ A pet grooming app for iPad (landscape) for a small pet grooming shop in Malaysi
 Staff use it at the counter to: take bookings, see which pet is in which hotel room, keep
 customer & pet records, take payment, and send **automatic WhatsApp reminders**.
 
-- Users: the owner (Joey) and a few staff, sharing one iPad. Each person signs in with a 4-digit PIN.
+- Users: one user is enough for now (the owner, Joey). The iPad signs in once with the shop account; after that the app
+  opens straight to a 4-digit PIN pad (no "choose your name" step). The data model still allows more staff later.
 - Language: **English UI**. Customer-typed text (names, notes) may be English or Chinese — store as typed.
 - Locale: timezone `Asia/Kuala_Lumpur`, currency `MYR` (show as `RM 56.00`), dates like `Sat 28 Nov`, times 24h `15:00`.
 - Phone numbers: store in E.164 (`+60123456789`), display as `012-345 6789`.
@@ -114,7 +115,8 @@ One codebase for iPad and iPhone. Below 768px wide:
 Design mockups exist for every screen below — follow their layout.
 
 ### 4.1 Staff PIN login
-- Shop logo, list of staff avatars, tap one → 4-digit PIN pad (big buttons). Wrong PIN shakes.
+- Shop logo + 4-digit PIN pad (big buttons) straight away. No staff list: the PIN alone decides who is unlocked.
+  Wrong PIN shakes. 5 wrong PINs on an iPad = wait 1 minute.
 - Auto-lock after 10 minutes idle.
 
 ### 4.2 Home

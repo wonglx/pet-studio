@@ -12,26 +12,10 @@ export type UnlockResult =
   | { ok: true; staff: Staff }
   | { ok: false; reason: "wrong_pin"; attempts_left: number }
   | { ok: false; reason: "too_many_attempts"; locked_until: string }
-  | { ok: false; reason: "unknown_staff" }
 
-/** Active staff for the PIN screen (names only; PINs never leave the database). */
-export async function listStaff(): Promise<Staff[]> {
-  const { data, error } = await getSupabase()
-    .from("staff")
-    .select("id, name, role")
-    .eq("active", true)
-    .order("role") // owner first
-    .order("name")
-  if (error) throw error
-  return (data ?? []) as Staff[]
-}
-
-/** Check a PIN in the database and unlock this iPad. */
-export async function unlockWithPin(staffId: string, pin: string): Promise<UnlockResult> {
-  const { data, error } = await getSupabase().rpc("unlock_with_pin", {
-    p_staff_id: staffId,
-    p_pin: pin,
-  })
+/** Check a PIN in the database and unlock this iPad. The PIN alone decides who it is. */
+export async function unlockWithPin(pin: string): Promise<UnlockResult> {
+  const { data, error } = await getSupabase().rpc("unlock_with_pin", { p_pin: pin })
   if (error) throw error
   return data as UnlockResult
 }

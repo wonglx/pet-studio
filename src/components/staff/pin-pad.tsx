@@ -31,7 +31,10 @@ export function PinPad({ onComplete, disabled = false }: PinPadProps) {
     setChecking(true)
     const ok = await onComplete(next).catch(() => false)
     setChecking(false)
-    if (!ok) {
+    // Always start empty next time. (Next.js keeps visited pages alive in the
+    // background, so without this the pad would still be "full" after Lock.)
+    if (ok) setPin("")
+    else {
       setShake(true)
       setTimeout(() => {
         setShake(false)
