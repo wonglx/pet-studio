@@ -56,6 +56,9 @@ as in `.env.local`: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISH
 - `src/app/(app)/`: one folder per screen (Home, Bookings, Pet Hotel, ...)
 - `src/components/layout/`: sidebar, phone tab bar, page header
 - `src/components/staff/`: PIN pad, staff avatar, sign-in state and auto-lock
+- `src/components/customers/`, `src/components/pets/`: customer list, pet profile, forms, `PetAvatar`
+- `src/components/common/`: small shared parts (`TagPill`, `SegmentedControl`, form fields)
+- `src/lib/`: helpers for phone numbers, dates/money, pets, and reading/saving data
 - `src/app/sign-in/`, `src/app/lock/`: shop sign-in and PIN screens
 - `src/proxy.ts`: sends signed-out iPads to the sign-in page
 - `src/components/ui/`: shadcn/ui building blocks (buttons, switches, ...)

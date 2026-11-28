@@ -1,13 +1,18 @@
-import { ComingSoon } from "@/components/layout/coming-soon"
-import { PageHeader } from "@/components/layout/page-header"
+import { Suspense } from "react"
+
+import { CustomersScreen } from "./customers-screen"
 
 export const metadata = { title: "Customers · Joey's Pet Studio" }
 
+// Behind the PIN: nothing is drawn until a staff member is unlocked (StaffProvider),
+// so Next.js can't pre-check this screen for instant navigation. See docs: instant-navigation.
+export const instant = false
+
 export default function CustomersPage() {
+  // Suspense: the screen reads ?customer= and ?pet= from the address.
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Customers" />
-      <ComingSoon step={4}>Customer list, pet profiles, care notes and visit history.</ComingSoon>
-    </div>
+    <Suspense fallback={<p className="text-[14px] text-muted-foreground">Loading…</p>}>
+      <CustomersScreen />
+    </Suspense>
   )
 }
