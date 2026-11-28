@@ -35,6 +35,7 @@ In your Supabase project, open **SQL Editor**, then for each file below: open th
 3. `supabase/seed.sql`: adds sample data (8 rooms, prices, staff, a few customers and pets)
 4. `supabase/migrations/20261128000003_staff_pin.sql`: staff PIN login (step 3)
 5. `supabase/migrations/20261128000004_pin_only.sql`: PIN only, no "choose your name" step
+6. `supabase/migrations/20261128000005_table_permissions.sql`: what the signed-in app may do with each table
 
 After file 3 you should see a small table of counts (rooms 8, pets 5, and so on).
 The prices and PINs in the seed file are examples: change them before the shop uses the app.

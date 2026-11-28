@@ -36,6 +36,8 @@ customer & pet records, take payment, and send **automatic WhatsApp reminders**.
 Rules:
 - Never put secret keys (Supabase service role, WhatsApp token) in client code. Use Supabase secrets / Vercel env vars.
 - Turn on Row Level Security for every table.
+- Grant table permissions to `authenticated` explicitly for every new table (newer Supabase projects do not do it
+  automatically). Never grant anything to `anon`.
 - Ask before adding any new paid service or large dependency.
 
 ## 3. Design system (match exactly)

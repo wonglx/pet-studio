@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils"
 
 type Props = {
   customers: CustomerListItem[] | null
-  loadError: boolean
+  /** Database error message, shown small to help find the cause */
+  loadError: string | null
   selectedId: string | null
   onSelect: (customerId: string) => void
   onAdd: () => void
@@ -59,6 +60,7 @@ export function CustomerList({ customers, loadError, selectedId, onSelect, onAdd
         {loadError ? (
           <p className="m-3 rounded-lg bg-danger-soft px-3.5 py-3 text-[13px] text-danger">
             Could not load customers. Check the internet connection and reload.
+            <span className="mt-1 block text-[12px] opacity-80">Details: {loadError}</span>
           </p>
         ) : customers === null ? (
           <p className="px-4 py-6 text-[14px] text-muted-foreground">Loading…</p>

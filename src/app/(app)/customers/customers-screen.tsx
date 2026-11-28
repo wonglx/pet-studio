@@ -31,7 +31,7 @@ export function CustomersScreen() {
   const petId = params.get("pet")
 
   const [customers, setCustomers] = useState<CustomerListItem[] | null>(null)
-  const [listError, setListError] = useState(false)
+  const [listError, setListError] = useState<string | null>(null)
   const [detail, setDetail] = useState<CustomerDetail | null>(null)
   const [adding, setAdding] = useState(false)
   // After adding a customer, ask for their first pet straight away
@@ -52,9 +52,9 @@ export function CustomersScreen() {
     listCustomers()
       .then((rows) => {
         setCustomers(rows)
-        setListError(false)
+        setListError(null)
       })
-      .catch(() => setListError(true))
+      .catch((err: { message?: string }) => setListError(err?.message || "unknown error"))
   }, [])
 
   useEffect(reloadList, [reloadList])
