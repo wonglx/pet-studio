@@ -1,0 +1,258 @@
+# Joey's Pet Studio — Pet Grooming App (iPad)
+
+Read this whole file before writing any code. It describes what to build, how it should look,
+and the order to build it in. When something here is unclear, ask the owner before guessing.
+
+## 1. What this app is
+
+A pet grooming app for iPad (landscape) for a small pet grooming shop in Malaysia. The shop offers **two services only**:
+
+1. **Bath** (basic wash, priced by pet size)
+2. **Pet Hotel** (overnight boarding, priced per night by room type)
+
+Staff use it at the counter to: take bookings, see which pet is in which hotel room, keep
+customer & pet records, take payment, and send **automatic WhatsApp reminders**.
+
+- Users: the owner (Joey) and a few staff, sharing one iPad. Each person signs in with a 4-digit PIN.
+- Language: **English UI**. Customer-typed text (names, notes) may be English or Chinese — store as typed.
+- Locale: timezone `Asia/Kuala_Lumpur`, currency `MYR` (show as `RM 56.00`), dates like `Sat 28 Nov`, times 24h `15:00`.
+- Phone numbers: store in E.164 (`+60123456789`), display as `012-345 6789`.
+
+## 2. Tech stack
+
+| Part | Choice |
+|---|---|
+| Framework | Next.js (App Router) + TypeScript |
+| Styling | Tailwind CSS + shadcn/ui components |
+| Calendar/timeline | Build with CSS grid (no heavy calendar library unless asked) |
+| Icons | lucide-react (thin outline icons only) |
+| Database, auth | Supabase (Postgres, Row Level Security). No file storage needed — pets use avatars, not photos |
+| Scheduled jobs | Supabase Edge Functions + `pg_cron` |
+| WhatsApp | Meta WhatsApp Cloud API (called only from Edge Functions) |
+| Hosting | Vercel |
+| Install on iPad | PWA ("Add to Home Screen"), landscape, full screen |
+
+Rules:
+- Never put secret keys (Supabase service role, WhatsApp token) in client code. Use Supabase secrets / Vercel env vars.
+- Turn on Row Level Security for every table.
+- Ask before adding any new paid service or large dependency.
+
+## 3. Design system (match exactly)
+
+Style: clean, simple, iPadOS-like. White cards on a light grey background, **one blue accent**,
+lots of white space, no gradients, no emoji, no heavy shadows.
+
+### Colours
+| Token | Value | Use |
+|---|---|---|
+| `bg` | `#F2F2F7` | Page background |
+| `card` | `#FFFFFF` | Cards, sidebar |
+| `border` | `#EDEDF0` | Card borders, dividers (`#F2F2F5` for inner row lines) |
+| `text` | `#1C1C1E` | Main text |
+| `muted` | `#6E6E73` | Secondary text, labels |
+| `accent` | `#0A66D9` | Primary buttons, selected states, links, "now" line |
+| `accent-soft` | `#E8F0FE` | Selected nav item, selected chips background |
+| `today-col` | `#EEF4FF` | Today column on timelines |
+| `success` | `#34C759` | WhatsApp toggle, "free" dots |
+| `danger-bg / danger` | `#FFF1F0` / `#C4291C` | Allergy and warning tags |
+| `warn-bg / warn` | `#FFF4E5` / `#9A5B00` | Soft warnings |
+
+**Colour tags** (staff pick one per booking; shown on calendar & hotel timeline):
+| Tag | Soft fill | Strong (dot/border) |
+|---|---|---|
+| pink | `#FDECF1` | `#F07A9B` |
+| peach | `#FFF0E6` | `#FF8A4C` |
+| yellow | `#FFF6DB` | `#F5B400` |
+| mint | `#E8F7F0` | `#34C77B` |
+| sky | `#E8F1FD` | `#3B82F6` |
+| lavender | `#F1EDFC` | `#8B6CF0` |
+| grey | `#F2F2F4` | `#AEAEB2` (also used for checked-out stays) |
+
+Text on any tag fill is always `text` (`#1C1C1E`). Keep contrast ≥ 4.5:1.
+
+### Type
+- Font: **Inter** (Google Fonts), fallback `system-ui`. Add `Noto Sans SC` as fallback for Chinese names.
+- Page title 26px/700 · Section title 18px/700 · Body 14px · Small 12–13px · Section labels 12px/700, uppercase, letter-spacing 0.06em, `muted`.
+
+### Shape & spacing
+- Card radius 16px, input/button radius 12px, pills fully rounded.
+- Page padding 22–26px, gaps 12–18px.
+- **Touch targets at least 44px tall.** Primary buttons 44–54px tall.
+
+### Layout
+- Designed for iPad landscape (1180 × 820 CSS px) — must also work on larger iPads.
+- Left **sidebar** 220px, white, right border. Top: round shop logo (84px) + "Joey's Pet Studio" + "Pet Boarding · Bath".
+- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + `accent` text):
+  **Home · Bookings · Pet Hotel · Customers · Checkout · Settings**
+- "New Booking" primary button always at the top-right of Home, Bookings and Pet Hotel.
+
+## 3b. Pet avatars (no photos)
+
+Pets never have uploaded photos — this keeps the app simple and free (no file storage).
+- Every pet shows a **round avatar**: a simple outline dog or cat face icon (or the pet's first letter)
+  on a soft background colour.
+- Background colour = one of the colour-tag soft fills (pink, peach, yellow, mint, sky, lavender, grey);
+  icon/letter colour = `text`.
+- Default when a pet is created: dog icon for dogs, cat icon for cats, colour picked automatically from the
+  pet name (same name → same colour). Staff can change icon and colour on the pet profile.
+- Sizes: 38–44px in lists, 72px on the pet profile header.
+- Build one reusable `PetAvatar` component used everywhere.
+
+### Phone layout (same app, responsive)
+One codebase for iPad and iPhone. Below 768px wide:
+- Sidebar becomes a **bottom tab bar** (Home · Bookings · Hotel · Customers · Checkout), 82px, icons + labels. Settings opens from the Home header.
+- Header: page title + round blue "+" (New Booking).
+- Home: 4 small stat cards (2×2), Today list, Hotel rooms as 4×2 mini tiles.
+- Bookings: week strip, staff segmented control (All / each staff), vertical list of booking cards (time left, staff tag on card).
+- Pet Hotel: 3 stat cards, compact 7-day timeline (room code + bars with pet name only, today column + now line), then "Today's check-ins & outs" list.
+- New Booking: one scrolling page — pet card (allergy warning), Bath/Hotel segmented, room grid 4×2 (Free/Full/Booked), 2-week range calendar, check-in/out, add-on chips, colour tag, WhatsApp toggle, sticky **Confirm · RM total**.
+- Pet Profile: centred avatar, name, details, buttons WhatsApp · Checkout · Book, tags, owner's pets chips + Add pet, Owner card, Care notes, Visit history.
+- Checkout: size segmented control, category chips, add-on grid (2 columns), bill card, 4 payment buttons in one row, **Charge & send receipt**.
+
+## 4. Screens
+
+Design mockups exist for every screen below — follow their layout.
+
+### 4.1 Staff PIN login
+- Shop logo, list of staff avatars, tap one → 4-digit PIN pad (big buttons). Wrong PIN shakes.
+- Auto-lock after 10 minutes idle.
+
+### 4.2 Home
+- Greeting ("Good morning, Joey!") + date + count of today's bookings.
+- 4 stat cards (white, coloured dot + label + big number): **Bookings today · Staying tonight · Check-outs today · WhatsApp reminders sent**.
+- Left card: today's bookings list (time, pet initial avatar, pet name, breed · service, status pill). "Open calendar ›".
+- Right card: hotel rooms as small tiles (room code + pet name, or dashed "Empty"). "Timeline ›".
+
+### 4.3 Bookings (calendar)
+- Week strip (Mon–Sun, selected day = blue). Day / Week / Month toggle (Day view first).
+- **Day view**: one column per staff member + "Unassigned"; time axis 10:00–18:00 (from opening hours); booking cards
+  placed by start/end time, coloured by colour tag (soft fill + 6px left border in strong colour), showing pet, breed · service,
+  status (Confirmed · Reminder sent / Pending / In progress / Done).
+- Tap a card (or a hotel bar) → **Booking details** sheet: pet, service, date/time, staff, owner phone, reminder status, price;
+  buttons Edit · Pet profile · Checkout · **Cancel booking** (red, soft red background).
+
+### 4.4 Pet Hotel (timeline)
+- 4 stat cards: Rooms · Staying tonight · Check-outs today · Empty.
+- Grid: one row per room (code + room type), 7 day columns (header shows weekday + date; today = blue pill).
+- Each stay is a bar from check-in to check-out time (half-day offsets), coloured by its colour tag:
+  dot + pet name, then `26/11 – 30/11 · 4 nights`. Future bookings = white bar with dashed border.
+  Checked-out = grey. Empty row shows "Empty · tap to check a pet in".
+- Today column tinted `today-col`, plus a 2px blue **now line** at the current time (moves live).
+- Legend at the bottom. Swipe/arrows to move weeks.
+
+### 4.5 New Booking (large modal, 3 columns)
+1. **Left – ① Choose pet**: Pets / Members toggle, search (pet name, owner, phone), tabs Recent · New · Birthdays · A–Z,
+   list rows (initial avatar, name, breed, owner · phone, tags like VIP). "+ New pet / customer".
+2. **Middle**:
+   - ② Service: segmented **Bath / Hotel**.
+   - ③ Room (Hotel only): room cards with green "Free" / grey "Full" / "Booked from 29/11". Full rooms are disabled.
+   - ④ Dates: two-week mini calendar with range highlight; check-in / check-out time pickers; auto "N nights".
+     For Bath: date + start time; duration comes from the pet's size.
+   - Add-ons as toggle chips. Colour tag picker.
+3. **Right – Summary** (like a receipt): pet + owner, **allergy warning in red**, service/room/dates/nights,
+   price lines, Total, WhatsApp reminder toggle, notes, big **Confirm booking** button.
+
+### 4.6 Customers / Pet profile
+- Left: customer list with search (name or phone), "+" to add a customer.
+- Right: pet header (avatar, name, breed · sex · age · weight · size, tags) with buttons WhatsApp · Checkout · New Booking.
+- Row "Ms Tan's pets": switch between the owner's pets, "+ Add pet".
+- Tags: allergies (red), behaviour warnings (orange), neutered (grey).
+- Cards: **Owner** (name, phone, member level, points, total spent, Edit) and **Care notes** (bath, shampoo, hotel, food, Edit).
+- **Visit history** list (status, service, date · staff, note).
+- No vaccine section.
+
+### 4.7 Checkout
+- Left: size toggle (Small / Medium / Large), category chips (Bath · Hotel · Add-ons · Products), item cards grid (tap to add, blue check when added).
+- Right: bill — customer, line items (remove ×), Subtotal, member discount, **Total**,
+  payment method 2×2: **Cash · Card · DuitNow QR · Touch 'n Go**, "Send receipt on WhatsApp" checkbox, big **Charge RM …** button.
+- Phase 1: payment is recorded manually (staff confirm the customer paid). No payment gateway yet.
+
+### 4.8 Settings (iPad Settings style)
+- Left menu in 3 grouped white cards, text + chevron only (**no coloured icons**):
+  Shop details · Opening hours | Services & Prices · Hotel rooms · Staff & PIN | WhatsApp reminders · Payment methods · Receipts · Data & backup.
+- Services & Prices: Bath prices by size (Small 0–10 kg, Medium 10–25 kg, Large 25 kg+, Cat) with duration;
+  Hotel price per night by room type; default check-in 15:00 / check-out 12:00; add-ons with prices. Save button.
+- Only the owner role can open Settings.
+
+## 5. Data model (Supabase / Postgres)
+
+Use English codes for all fixed values; the UI shows the labels.
+
+```
+staff(id, name, role['owner','staff'], pin_hash, active, created_at)
+customers(id, name, phone_e164 UNIQUE, member_level['none','vip','vvip'], points, notes, created_at)
+pets(id, customer_id→customers, name, species['dog','cat'], breed, sex['male','female'], birth_date,
+     weight_kg, size['small','medium','large','cat'], neutered bool, allergies text, behaviour_notes text,
+     care_notes jsonb, avatar_icon['dog','cat','initial'], avatar_color, tag_color, created_at)
+room_types(id, code['small','medium','large','cat'], label, price_per_night)
+rooms(id, code 'A1', room_type_id→room_types, active, sort_order)
+services(id, kind['bath','addon','product'], name, size nullable, price, duration_min, active)
+bookings(id, pet_id, customer_id, kind['bath','hotel'], staff_id nullable, room_id nullable,
+         start_at timestamptz, end_at timestamptz, status['pending','confirmed','in_progress','done','checked_out','cancelled'],
+         tag_color, notes, whatsapp_reminder bool, reminder_sent_at, created_by, created_at,
+         cancelled_at, cancelled_by→staff, cancel_reason['customer_asked','no_show','pet_unwell','shop_closed','other'], cancel_note)
+booking_addons(booking_id, service_id, price)
+invoices(id, booking_id nullable, customer_id, subtotal, discount, total, payment_method['cash','card','duitnow_qr','tng'],
+         paid_at, created_by)
+invoice_lines(invoice_id, description, qty, unit_price, amount)
+settings(key, value jsonb)   -- opening hours, default check-in/out times, reminder time, shop details
+message_log(id, booking_id, to_phone, template, status['queued','sent','failed'], error, sent_at)
+```
+
+## 6. Business rules
+
+- **Nights** = number of calendar nights between check-in date and check-out date. Check-out after the set
+  check-out time (default 12:00) adds one night. Show a warning, let staff override.
+- **No double booking**: a room cannot have two hotel bookings whose times overlap. Enforce in the database
+  (exclusion constraint on `room_id` + `tstzrange(start_at, end_at)` for active statuses) and in the UI.
+- Bath duration and price come from the pet's size; hotel price from room type × nights; add-ons added on top.
+- Member discount % comes from settings (VIP / VVIP).
+- Allergy and behaviour notes must appear in red/orange on New Booking, booking details and Checkout.
+- All times stored in UTC, shown in `Asia/Kuala_Lumpur`.
+
+### Cancelling a booking
+- "Cancel booking" opens a confirm dialog: title "Cancel this booking?", booking summary, **reason chips**
+  (Customer asked · No-show · Pet unwell · Shop closed · Other), optional note, toggle **"Tell the owner on WhatsApp"** (on by default),
+  info text, buttons **Keep booking** (grey) and **Cancel booking** (red `#D70015`).
+- On cancel: set `status = 'cancelled'`, save `cancelled_at`, `cancelled_by`, `cancel_reason`, `cancel_note`. **Never delete the row.**
+- The time slot / hotel room becomes free immediately (cancelled bookings are excluded from the overlap constraint).
+- No reminder is sent for cancelled bookings; if the toggle is on, send the cancellation template.
+- Cancelled bookings are hidden from the calendar and hotel timeline by default ("Show cancelled" filter), but stay in the pet's
+  visit history with a grey "Cancelled" pill and the reason.
+- **Restore**: owner can restore a cancelled booking if the slot/room is still free.
+- Only bookings that are not yet checked out/paid can be cancelled. If a deposit was paid, show "Record refund" (manual, phase 1).
+- "No-show" is counted per customer and shown on the customer profile (e.g. "2 no-shows").
+
+## 7. WhatsApp reminders
+
+- Use Meta WhatsApp Cloud API with **pre-approved utility templates** (booking confirmation, reminder the day before,
+  pet ready for pick-up, receipt, booking cancelled).
+- An Edge Function runs every hour via `pg_cron`: finds bookings for tomorrow with `whatsapp_reminder = true`
+  and `reminder_sent_at is null`, sends the template, writes to `message_log`, sets `reminder_sent_at`.
+- Default send time 10:00 the day before (configurable in Settings).
+- Store the WhatsApp token and phone number ID as Supabase secrets. Never call the API from the browser.
+- Failed sends show in Settings › WhatsApp reminders with a "Retry" button.
+
+## 8. Build order (finish and test each step before the next)
+
+1. Project setup: Next.js + Tailwind + shadcn/ui, design tokens from section 3, sidebar layout, PWA manifest.
+2. Supabase: tables, RLS, seed data (8 rooms A1–A3 small, B1–B2 medium, C1 large, K1–K2 cat; a few sample pets).
+3. Staff PIN login.
+4. Customers & pet profile (add/edit customer, add pet, care notes, history).
+5. Bookings calendar + New Booking modal (bath and hotel, availability check).
+6. Pet Hotel timeline (with now line).
+7. Checkout (manual payment record, receipt).
+8. Settings (services & prices, rooms, staff, opening hours).
+9. WhatsApp reminders (after Meta approves the business and templates).
+10. Home dashboard stats.
+
+Later (do not build unless asked): reports, packages/points rules, payment gateway (HitPay / Fiuu etc.),
+daily hotel updates with photos, e-Invoice.
+
+## 9. Working rules for Claude
+
+- Explain each step in simple words; the owner is learning. Show which command to run and why.
+- Ask before deleting data, changing the database schema in production, or adding paid services.
+- Keep components small and reusable (`StatCard`, `TagPill`, `RoomTimeline`, `BookingCard`, `PinPad`).
+- Test on an iPad-sized viewport (1180 × 820) after every screen.
+- Commit to Git after each finished step with a clear message.
