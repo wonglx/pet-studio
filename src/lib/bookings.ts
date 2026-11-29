@@ -297,3 +297,16 @@ export function statusText(b: Pick<Booking, "status" | "reminder_sent_at">): str
 export function bookingTotal(b: Pick<Booking, "base_price" | "booking_addons">): number {
   return Number(b.base_price) + b.booking_addons.reduce((sum, a) => sum + Number(a.price), 0)
 }
+
+/** WhatsApp reminders sent today (Malaysia time), for the Home stat card. */
+export async function countRemindersSentToday(todayStartIso: string, tomorrowStartIso: string): Promise<number> {
+  const { count, error } = await getSupabase()
+    .from("message_log")
+    .select("id", { count: "exact", head: true })
+    .eq("template", "booking_reminder")
+    .eq("status", "sent")
+    .gte("sent_at", todayStartIso)
+    .lt("sent_at", tomorrowStartIso)
+  if (error) throw error
+  return count ?? 0
+}

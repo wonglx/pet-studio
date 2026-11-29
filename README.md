@@ -60,6 +60,7 @@ as in `.env.local`: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISH
 - `src/app/(app)/`: one folder per screen (Home, Bookings, Pet Hotel, ...)
 - `src/components/layout/`: sidebar, phone tab bar, page header
 - `src/components/staff/`: PIN pad, staff avatar, sign-in state and auto-lock
+- `src/components/home/`: Home dashboard (today's list, room tiles)
 - `src/components/bookings/`: calendar (day / week / month), booking card, details, cancel, New Booking window
 - `src/components/settings/`: the Settings pages (shop, hours, prices, rooms, staff & PIN, WhatsApp, payments, receipts, data)
 - `src/components/checkout/`: item cards, bill, receipt
