@@ -207,10 +207,10 @@ export function CheckoutScreen() {
           }
           actions={
             <>
-              <Button className="flex-1" onClick={startOver}>
+              <Button className="w-full sm:flex-1" onClick={startOver}>
                 New checkout
               </Button>
-              <Button asChild variant="secondary" className="flex-1">
+              <Button asChild variant="secondary" className="w-full sm:flex-1">
                 <Link href="/bookings">Bookings</Link>
               </Button>
             </>

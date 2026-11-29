@@ -49,7 +49,7 @@ export function RoomTimeline({
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
   const todayIndex = days.indexOf(today)
   const now_ = nowPct(monday, now)
-  const rowH = compact ? 48 : 68
+  const rowH = compact ? 54 : 68
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
 
   return (
@@ -132,7 +132,7 @@ export function RoomTimeline({
                         aria-label={`${s.pet.name}, room ${r.code}, ${stayLabel(s)}`}
                         className={cn(
                           "absolute flex flex-col justify-center overflow-hidden border text-left",
-                          compact ? "top-1.5 bottom-1.5 px-1.5" : "top-2 bottom-2 px-2.5",
+                          compact ? "top-1 bottom-1 px-1.5" : "top-2 bottom-2 px-2.5",
                           g!.cutStart ? "rounded-l-none" : "rounded-l-lg",
                           g!.cutEnd ? "rounded-r-none" : "rounded-r-lg",
                           look === "future"

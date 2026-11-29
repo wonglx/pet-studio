@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 type Option<T extends string> = { value: T; label: React.ReactNode }
 
-/** iPadOS-style segmented control (e.g. Dog / Cat, Bath / Hotel). 44px tall. */
+/** iPadOS-style segmented control (e.g. Dog / Cat, Bath / Hotel). Each segment is 44px tall. */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -23,7 +23,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("flex h-11 rounded-lg bg-muted p-[3px]", className)}
+      className={cn("flex h-[50px] rounded-lg bg-muted p-[3px]", className)}
     >
       {options.map((option) => {
         const selected = option.value === value
