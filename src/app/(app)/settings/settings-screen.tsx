@@ -13,6 +13,7 @@ import { ReceiptsSection } from "@/components/settings/receipts"
 import { ServicesPricesSection } from "@/components/settings/services-prices"
 import { ShopDetailsSection } from "@/components/settings/shop-details"
 import { StaffPinSection } from "@/components/settings/staff-pin"
+import { StockSection } from "@/components/settings/stock"
 import { WhatsAppSection } from "@/components/settings/whatsapp"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -24,6 +25,7 @@ const GROUPS = [
   ],
   [
     { id: "prices", label: "Services & Prices", Section: ServicesPricesSection },
+    { id: "stock", label: "Stock", Section: StockSection },
     { id: "rooms", label: "Hotel rooms", Section: HotelRoomsSection },
     { id: "staff", label: "Staff & PIN", Section: StaffPinSection },
   ],

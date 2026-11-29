@@ -20,9 +20,12 @@ export function ReceiptView({ invoice, note, footer, actions }: { invoice: Invoi
         </p>
       </div>
       <ul className="flex flex-col border-t border-dashed border-border pt-3 text-[14px]">
-        {invoice.invoice_lines.map((l, i) => (
+        {[...invoice.invoice_lines]
+          .sort((a, b) => (a.line_no ?? 0) - (b.line_no ?? 0))
+          .map((l, i) => (
           <li key={i} className="flex justify-between gap-3 py-1">
             <span>
+              <span className="mr-1.5 tabular-nums text-muted-foreground">{i + 1}.</span>
               {l.description}
               {Number(l.qty) !== 1 ? ` × ${Number(l.qty)}` : ""}
             </span>

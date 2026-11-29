@@ -178,6 +178,16 @@ Design mockups exist for every screen below — follow their layout.
   Hotel price per night by room type; default check-in 15:00 / check-out 12:00; add-ons with prices. Save button.
 - Only the owner role can open Settings.
 
+### 4.9 Stock (products the shop sells) — added on request
+- Settings › Stock (owner only): stock in by **batch** (quantity + expiry date), write off expired / damaged
+  stock, correct counts, low-stock minimum per product, history of every change.
+- Checkout sells from the batch that **expires first**; expired stock can't be sold; you can't sell more than
+  is in stock. Product cards show "N in stock" / "Out of stock".
+- Warnings (owner): expired, expiring within 30 days, low / out of stock — on the Stock page and Home.
+- Bills and receipts list **services first, then products**, numbered 1., 2., 3. …
+- Checkout's size row is Small · Medium · Large · **Other services** (no "Cat"); other services are a
+  service kind managed in Settings › Services & Prices.
+
 ## 5. Data model (Supabase / Postgres)
 
 Use English codes for all fixed values; the UI shows the labels.

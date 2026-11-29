@@ -173,6 +173,11 @@ export const EXPORTS = {
     table: "bookings",
     select: "kind, status, start_at, end_at, nights, base_price, notes, cancel_reason, cancel_note, created_at, pet:pet_id(name), customer:customer_id(name, phone_e164), room:room_id(code)",
   },
+  stock: {
+    label: "Stock (batches with expiry dates)",
+    table: "stock_batches",
+    select: "qty_left, qty_received, expiry_date, received_at, note, product:service_id(name)",
+  },
   payments: {
     label: "Payments",
     table: "invoices",

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react"
 import { BookingDetailsDialog } from "@/components/bookings/booking-details-dialog"
 import { NewBookingDialog } from "@/components/bookings/new-booking/new-booking-dialog"
 import { StatCard } from "@/components/common/stat-card"
+import { StockNotice } from "@/components/home/stock-notice"
 import { RoomTiles } from "@/components/home/room-tiles"
 import { TodayList } from "@/components/home/today-list"
 import { PageHeader } from "@/components/layout/page-header"
@@ -23,7 +24,7 @@ import { addDays, klDate, klMinutes, toIso } from "@/lib/time"
 
 /** Home: greeting, 4 stat cards, today's bookings and the hotel rooms at a glance. */
 export function HomeScreen() {
-  const { staff } = useStaff()
+  const { staff, isOwner } = useStaff()
   const [now, setNow] = useState(() => new Date())
   const today = klDate(now)
 
@@ -100,6 +101,8 @@ export function HomeScreen() {
         <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-peach-strong" />
         <StatCard label="WhatsApp reminders sent" value={remindersSent ?? "–"} dotClass="bg-success" />
       </div>
+
+      {isOwner ? <StockNotice today={today} /> : null}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-start">
         <TodayList bookings={todayList} today={today} onOpen={setDetails} />

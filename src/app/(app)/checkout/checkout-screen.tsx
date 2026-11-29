@@ -22,6 +22,7 @@ import {
 import {
   PAYMENT_LABEL,
   billTotals,
+  orderLines,
   getBookingInvoice,
   getInvoice,
   getMemberDiscounts,
@@ -33,6 +34,8 @@ import {
 } from "@/lib/checkout"
 import type { MemberLevel } from "@/lib/customers"
 import { ALL_METHODS_ON, getSetting, type PaymentMethodSettings, type ReceiptSettings } from "@/lib/settings"
+import { listAvailable } from "@/lib/stock"
+import { klDate } from "@/lib/time"
 import { formatMoney } from "@/lib/format"
 import type { PetSize } from "@/lib/pets"
 
@@ -44,7 +47,7 @@ function linesFromBooking(b: Booking, setup: BookingSetup): BillLine[] {
   const lines: BillLine[] = []
   if (b.kind === "bath") {
     const svc = setup.services.find((s) => s.kind === "bath" && s.size === b.pet.size)
-    lines.push({ key: svc ? `svc:${svc.id}` : "booking:base", description: svc?.name ?? "Bath", qty: 1, unit_price: Number(b.base_price) })
+    lines.push({ key: svc ? `svc:${svc.id}` : "booking:base", description: svc?.name ?? "Bath", qty: 1, unit_price: Number(b.base_price), kind: "service", service_id: svc?.id ?? null })
   } else {
     const nights = b.nights ?? 1
     const room = setup.rooms.find((r) => r.code === b.room?.code)
@@ -53,10 +56,11 @@ function linesFromBooking(b: Booking, setup: BookingSetup): BillLine[] {
       description: `Hotel · ${b.room?.code ?? ""}${room ? ` · ${room.room_type.label}` : ""} (per night)`,
       qty: nights,
       unit_price: Math.round((Number(b.base_price) / nights) * 100) / 100,
+      kind: "service",
     })
   }
   for (const a of b.booking_addons) {
-    lines.push({ key: `svc:${a.service.id}`, description: a.service.name, qty: 1, unit_price: Number(a.price) })
+    lines.push({ key: `svc:${a.service.id}`, description: a.service.name, qty: 1, unit_price: Number(a.price), kind: "service", service_id: a.service.id })
   }
   return lines
 }
@@ -86,6 +90,14 @@ export function CheckoutScreen() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [enabledMethods, setEnabledMethods] = useState<PaymentMethodSettings>(ALL_METHODS_ON)
   const [receiptFooter, setReceiptFooter] = useState("")
+  // Products in stock (sellable, not expired), refreshed after each payment
+  const [stock, setStock] = useState<Map<string, number>>(new Map())
+  const [stockVersion, setStockVersion] = useState(0)
+  useEffect(() => {
+    listAvailable(klDate())
+      .then(setStock)
+      .catch(() => setStock(new Map()))
+  }, [stockVersion])
 
   const [booking, setBooking] = useState<Booking | null>(null)
   const [customer, setCustomer] = useState<BillCustomer | null>(null)
@@ -153,12 +165,15 @@ export function CheckoutScreen() {
 
   const discountPercent = shownCustomer ? discounts[shownCustomer.member_level] : 0
   const { total } = billTotals(lines, discountPercent)
+  // Bill order: services first, then products
+  const shownLines = orderLines(lines)
+  const maxQty = (l: BillLine) => (l.kind === "product" && l.service_id ? (stock.get(l.service_id) ?? 0) : undefined)
 
   function toggle(item: CatalogItem) {
     setLines((ls) =>
       ls.some((l) => l.key === item.key)
         ? ls.filter((l) => l.key !== item.key)
-        : [...ls, { key: item.key, description: item.description, qty: 1, unit_price: item.price }]
+        : [...ls, { key: item.key, description: item.description, qty: 1, unit_price: item.price, kind: item.kind, service_id: item.service_id }]
     )
   }
 
@@ -169,6 +184,7 @@ export function CheckoutScreen() {
     try {
       const id = await recordPayment({ bookingId: booking?.id ?? null, customerId: shownCustomer.id, lines, method, sendReceipt })
       const invoice = await getInvoice(id)
+      setStockVersion((v) => v + 1)
       setConfirming(false)
       if (invoice) setReceipt({ invoice, justPaid: true })
     } catch (err) {
@@ -250,12 +266,14 @@ export function CheckoutScreen() {
             }}
             lines={lines}
             onToggle={toggle}
+            stock={stock}
           />
           <div className="md:sticky md:top-0">
             <BillCard
               customer={shownCustomer}
               onChangeCustomer={booking ? undefined : () => setChoosing(true)}
-              lines={lines}
+              lines={shownLines}
+              maxQty={maxQty}
               onQty={(key, qty) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, qty } : l)))}
               onRemove={(key) => setLines((ls) => ls.filter((l) => l.key !== key))}
               discountPercent={discountPercent}

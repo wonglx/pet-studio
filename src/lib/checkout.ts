@@ -17,6 +17,15 @@ export type BillLine = {
   description: string
   qty: number
   unit_price: number
+  /** Services come first on the bill and receipt, then products */
+  kind: "service" | "product"
+  /** The price-list item, so products can be taken out of stock */
+  service_id?: string | null
+}
+
+/** Bill / receipt order: services first, then products (each group keeps its order). */
+export function orderLines(lines: BillLine[]): BillLine[] {
+  return [...lines.filter((l) => l.kind !== "product"), ...lines.filter((l) => l.kind === "product")]
 }
 
 export type Invoice = {
@@ -28,7 +37,7 @@ export type Invoice = {
   payment_method: PaymentMethod
   paid_at: string
   customer: { id: string; name: string; phone_e164: string }
-  invoice_lines: { description: string; qty: number; unit_price: number; amount: number }[]
+  invoice_lines: { line_no: number | null; description: string; qty: number; unit_price: number; amount: number }[]
 }
 
 /** Money rounded to sen, as the database does. */
@@ -54,7 +63,7 @@ export async function getMemberDiscounts(): Promise<Record<MemberLevel, number>>
 
 const INVOICE_SELECT =
   "id, booking_id, subtotal, discount, total, payment_method, paid_at, " +
-  "customer:customer_id(id, name, phone_e164), invoice_lines(description, qty, unit_price, amount)"
+  "customer:customer_id(id, name, phone_e164), invoice_lines(line_no, description, qty, unit_price, amount)"
 
 export async function getInvoice(id: string): Promise<Invoice | null> {
   const { data, error } = await getSupabase().from("invoices").select(INVOICE_SELECT).eq("id", id).maybeSingle()
@@ -80,7 +89,8 @@ export async function recordPayment(input: {
   const { data, error } = await getSupabase().rpc("record_payment", {
     p_booking_id: input.bookingId,
     p_customer_id: input.customerId,
-    p_lines: input.lines.map(({ description, qty, unit_price }) => ({ description, qty, unit_price })),
+    // Sent in bill order, so the receipt is numbered services first, then products
+    p_lines: orderLines(input.lines).map(({ description, qty, unit_price, service_id }) => ({ description, qty, unit_price, service_id: service_id ?? null })),
     p_payment_method: input.method,
     p_send_receipt: input.sendReceipt,
   })

@@ -24,7 +24,7 @@ function categoriesFor(size: CheckoutSize) {
   return CATEGORIES.filter((c) => (size === "other" ? c.value !== "bath" && c.value !== "hotel" : c.value !== "other"))
 }
 
-export type CatalogItem = { key: string; name: string; note?: string; price: number; description: string }
+export type CatalogItem = { key: string; name: string; note?: string; price: number; description: string; kind: "service" | "product"; service_id: string | null }
 
 /** The size row in Checkout: Small, Medium, Large, or "Other services". */
 export type CheckoutSize = Exclude<PetSize, "cat"> | "other"
@@ -41,13 +41,13 @@ function itemsFor(setup: BookingSetup, size: CheckoutSize, category: Category): 
   if (category === "other") {
     return setup.services
       .filter((s) => s.kind === "other")
-      .map((s) => ({ key: `svc:${s.id}`, name: s.name, price: Number(s.price), description: s.name }))
+      .map((s) => ({ key: `svc:${s.id}`, name: s.name, price: Number(s.price), description: s.name, kind: "service" as const, service_id: s.id }))
   }
   if (size === "other" && (category === "bath" || category === "hotel")) return []
   if (category === "bath") {
     return setup.services
       .filter((s) => s.kind === "bath" && s.size === size)
-      .map((s) => ({ key: `svc:${s.id}`, name: s.name, note: s.duration_min ? `${s.duration_min} min` : undefined, price: Number(s.price), description: s.name }))
+      .map((s) => ({ key: `svc:${s.id}`, name: s.name, note: s.duration_min ? `${s.duration_min} min` : undefined, price: Number(s.price), description: s.name, kind: "service" as const, service_id: s.id }))
   }
   if (category === "hotel") {
     const seen = new Set<string>()
@@ -59,11 +59,20 @@ function itemsFor(setup: BookingSetup, size: CheckoutSize, category: Category): 
         note: "per night",
         price: Number(r.room_type.price_per_night),
         description: `Hotel · ${r.room_type.label} (per night)`,
+        kind: "service" as const,
+        service_id: null,
       }))
   }
   return setup.services
     .filter((s) => s.kind === category)
-    .map((s) => ({ key: `svc:${s.id}`, name: s.name, price: Number(s.price), description: s.name }))
+    .map((s) => ({
+      key: `svc:${s.id}`,
+      name: s.name,
+      price: Number(s.price),
+      description: s.name,
+      kind: category === "product" ? ("product" as const) : ("service" as const),
+      service_id: s.id,
+    }))
 }
 
 /** Left side of Checkout: size, category chips and item cards (tap to add, blue check when added). */
@@ -73,12 +82,15 @@ export function ItemCatalog({
   onSizeChange,
   lines,
   onToggle,
+  stock,
 }: {
   setup: BookingSetup
   size: CheckoutSize
   onSizeChange: (size: CheckoutSize) => void
   lines: BillLine[]
   onToggle: (item: CatalogItem) => void
+  /** Sellable stock per product id (products only) */
+  stock?: Map<string, number>
 }) {
   const [picked, setPicked] = useState<Category>("bath")
   const shownCategories = categoriesFor(size)
@@ -123,15 +135,19 @@ export function ItemCatalog({
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {items.map((item) => {
             const on = added.has(item.key)
+            const left = item.kind === "product" && item.service_id ? (stock?.get(item.service_id) ?? 0) : null
+            const out = left !== null && left <= 0 && !on
             return (
               <button
                 key={item.key}
                 type="button"
                 aria-pressed={on}
+                disabled={out}
                 onClick={() => onToggle(item)}
                 className={cn(
                   "relative flex min-h-[92px] flex-col items-start justify-between rounded-xl border-2 bg-card p-3.5 text-left transition-colors",
-                  on ? "border-primary" : "border-border"
+                  on ? "border-primary" : "border-border",
+                  out && "opacity-50"
                 )}
               >
                 {on ? (
@@ -142,7 +158,13 @@ export function ItemCatalog({
                 <span className="pr-7 text-[15px] leading-5 font-semibold">{item.name}</span>
                 <span className="flex w-full items-baseline justify-between gap-2">
                   <span className="text-[15px] font-bold">{formatMoney(item.price)}</span>
-                  {item.note ? <span className="text-[12px] text-muted-foreground">{item.note}</span> : null}
+                  {left !== null ? (
+                    <span className={cn("text-[12px]", left <= 0 ? "font-semibold text-danger" : "text-muted-foreground")}>
+                      {left <= 0 ? "Out of stock" : `${left} in stock`}
+                    </span>
+                  ) : item.note ? (
+                    <span className="text-[12px] text-muted-foreground">{item.note}</span>
+                  ) : null}
                 </span>
               </button>
             )

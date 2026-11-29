@@ -39,6 +39,7 @@ export function BillCard({
   busy,
   error,
   enabledMethods,
+  maxQty,
 }: {
   customer: BillCustomer | null
   onChangeCustomer?: () => void
@@ -55,6 +56,8 @@ export function BillCard({
   error: string | null
   /** Payment methods switched on in Settings (all if not given) */
   enabledMethods?: Record<PaymentMethod, boolean>
+  /** Highest quantity allowed for a line (products: what's in stock) */
+  maxQty?: (line: BillLine) => number | undefined
 }) {
   const methods = (Object.keys(PAYMENT_LABEL) as PaymentMethod[]).filter((m) => !enabledMethods || enabledMethods[m])
   const { subtotal, discount, total } = billTotals(lines, discountPercent)
@@ -105,10 +108,13 @@ export function BillCard({
         <p className="rounded-lg bg-muted px-3.5 py-3 text-[14px] text-muted-foreground">Tap items to add them.</p>
       ) : (
         <ul className="flex flex-col">
-          {lines.map((l) => (
+          {lines.map((l, i) => (
             <li key={l.key} className="flex flex-col border-t border-line-soft py-2 first:border-t-0">
               <div className="flex items-start justify-between gap-3">
-                <p className="min-w-0 text-[14px] leading-5 font-semibold">{l.description}</p>
+                <p className="min-w-0 text-[14px] leading-5 font-semibold">
+                  <span className="mr-1.5 tabular-nums text-muted-foreground">{i + 1}.</span>
+                  {l.description}
+                </p>
                 <span className="shrink-0 text-[14px] font-semibold tabular-nums">{formatMoney(lineAmount(l))}</span>
               </div>
               <div className="-ml-2 flex items-center">
@@ -118,7 +124,13 @@ export function BillCard({
                 <span className="w-6 text-center text-[15px] font-semibold tabular-nums" aria-label="Quantity">
                   {l.qty}
                 </span>
-                <Button variant="ghost" size="icon" aria-label={`One more ${l.description}`} onClick={() => onQty(l.key, l.qty + 1)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`One more ${l.description}`}
+                  disabled={maxQty?.(l) !== undefined && l.qty >= (maxQty(l) ?? Infinity)}
+                  onClick={() => onQty(l.key, l.qty + 1)}
+                >
                   <Plus className="size-4" />
                 </Button>
                 <span className="ml-1 flex-1 text-[12px] text-muted-foreground">× {formatMoney(l.unit_price)}</span>
