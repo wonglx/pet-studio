@@ -10,18 +10,40 @@ import { formatMoney } from "@/lib/format"
 import { SIZE_LABEL, type PetSize } from "@/lib/pets"
 import { cn } from "@/lib/utils"
 
-type Category = "bath" | "hotel" | "addon" | "product"
+type Category = "bath" | "hotel" | "addon" | "product" | "other"
 const CATEGORIES: { value: Category; label: string }[] = [
   { value: "bath", label: "Bath" },
   { value: "hotel", label: "Hotel" },
+  { value: "other", label: "Other services" },
   { value: "addon", label: "Add-ons" },
   { value: "product", label: "Products" },
 ]
 
+/** Bath and Hotel need a dog size; "Other services" replaces them for everything else (e.g. cats). */
+function categoriesFor(size: CheckoutSize) {
+  return CATEGORIES.filter((c) => (size === "other" ? c.value !== "bath" && c.value !== "hotel" : c.value !== "other"))
+}
+
 export type CatalogItem = { key: string; name: string; note?: string; price: number; description: string }
 
+/** The size row in Checkout: Small, Medium, Large, or "Other services". */
+export type CheckoutSize = Exclude<PetSize, "cat"> | "other"
+
+const SIZE_CHOICES: { value: CheckoutSize; label: string }[] = [
+  { value: "small", label: SIZE_LABEL.small },
+  { value: "medium", label: SIZE_LABEL.medium },
+  { value: "large", label: SIZE_LABEL.large },
+  { value: "other", label: "Other services" },
+]
+
 /** All items for a size and category, from the price list in Settings. */
-function itemsFor(setup: BookingSetup, size: PetSize, category: Category): CatalogItem[] {
+function itemsFor(setup: BookingSetup, size: CheckoutSize, category: Category): CatalogItem[] {
+  if (category === "other") {
+    return setup.services
+      .filter((s) => s.kind === "other")
+      .map((s) => ({ key: `svc:${s.id}`, name: s.name, price: Number(s.price), description: s.name }))
+  }
+  if (size === "other" && (category === "bath" || category === "hotel")) return []
   if (category === "bath") {
     return setup.services
       .filter((s) => s.kind === "bath" && s.size === size)
@@ -53,12 +75,16 @@ export function ItemCatalog({
   onToggle,
 }: {
   setup: BookingSetup
-  size: PetSize
-  onSizeChange: (size: PetSize) => void
+  size: CheckoutSize
+  onSizeChange: (size: CheckoutSize) => void
   lines: BillLine[]
   onToggle: (item: CatalogItem) => void
 }) {
-  const [category, setCategory] = useState<Category>("bath")
+  const [picked, setPicked] = useState<Category>("bath")
+  const shownCategories = categoriesFor(size)
+  // If the picked category isn't offered for this size, show the first one that is
+  const category = shownCategories.some((c) => c.value === picked) ? picked : shownCategories[0].value
+  const setCategory = setPicked
   const items = itemsFor(setup, size, category)
   const added = new Set(lines.map((l) => l.key))
 
@@ -68,10 +94,10 @@ export function ItemCatalog({
         label="Pet size"
         value={size}
         onChange={onSizeChange}
-        options={(["small", "medium", "large", "cat"] as const).map((s) => ({ value: s, label: SIZE_LABEL[s] }))}
+        options={SIZE_CHOICES}
       />
       <div role="tablist" aria-label="Category" className="flex flex-wrap gap-2">
-        {CATEGORIES.map((c) => (
+        {shownCategories.map((c) => (
           <button
             key={c.value}
             type="button"
@@ -89,7 +115,9 @@ export function ItemCatalog({
       </div>
       {items.length === 0 ? (
         <p className="rounded-xl border border-border bg-card p-5 text-[14px] text-muted-foreground">
-          Nothing in this category{category === "bath" || category === "hotel" ? ` for ${SIZE_LABEL[size].toLowerCase()}` : ""}. Prices are set in Settings.
+          {category === "other"
+            ? "No other services yet. Add them in Settings › Services & Prices › Other services."
+            : `Nothing in this category${size !== "other" && (category === "bath" || category === "hotel") ? ` for ${SIZE_LABEL[size].toLowerCase()}` : ""}. Prices are set in Settings.`}
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">

@@ -45,7 +45,7 @@ export async function updateService(id: string, patch: Partial<Omit<ServiceFull,
   if (error) throw error
 }
 
-export async function addService(row: { kind: "addon" | "product"; name: string; price: number }): Promise<void> {
+export async function addService(row: { kind: "addon" | "product" | "other"; name: string; price: number }): Promise<void> {
   const { error } = await getSupabase().from("services").insert(row)
   if (error) throw error
 }

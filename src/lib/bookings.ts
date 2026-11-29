@@ -69,7 +69,7 @@ export type Booking = {
 
 export type ServiceRow = {
   id: string
-  kind: "bath" | "addon" | "product"
+  kind: "bath" | "addon" | "product" | "other"
   name: string
   size: PetSize | null
   price: number

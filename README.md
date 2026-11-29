@@ -39,6 +39,7 @@ In your Supabase project, open **SQL Editor**, then for each file below: open th
 7. `supabase/migrations/20261128000006_bookings.sql`: booking prices, create / edit / cancel / restore (step 5)
 8. `supabase/migrations/20261128000007_checkout.sql`: record payments with member discount (step 7)
 9. `supabase/migrations/20261128000008_settings.sql`: owner-only settings, staff and PIN rules (step 8)
+10. `supabase/migrations/20261129000009_other_services.sql`: "Other services" in Settings and Checkout
 
 After file 3 you should see a small table of counts (rooms 8, pets 5, and so on).
 The prices and PINs in the seed file are examples: change them in Settings before the shop uses the app.

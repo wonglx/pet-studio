@@ -142,6 +142,7 @@ export function ServicesPricesSection() {
 
       <ExtrasCard kind="addon" title="Add-ons" services={services} edits={edits} onEdit={edit} onAdded={load} />
       <ExtrasCard kind="product" title="Products" services={services} edits={edits} onEdit={edit} onAdded={load} />
+      <ExtrasCard kind="other" title="Other services" services={services} edits={edits} onEdit={edit} onAdded={load} />
 
       <SettingsCard title="Member discounts" footer="Taken off the bill at Checkout.">
         <SettingsRow label="VIP">
@@ -173,7 +174,7 @@ function ExtrasCard({
   onEdit,
   onAdded,
 }: {
-  kind: "addon" | "product"
+  kind: "addon" | "product" | "other"
   title: string
   services: ServiceFull[]
   edits: Record<string, Edit>
@@ -184,7 +185,7 @@ function ExtrasCard({
   const [price, setPrice] = useState("")
   const add = useSave()
   const items = services.filter((s) => s.kind === kind)
-  const one = kind === "addon" ? "add-on" : "product"
+  const one = kind === "addon" ? "add-on" : kind === "product" ? "product" : "service"
   return (
     <SettingsCard title={title} footer={`Switched-off ${one}s are hidden from New Booking and Checkout; old bookings keep their price.`}>
       {items.map((s) => (

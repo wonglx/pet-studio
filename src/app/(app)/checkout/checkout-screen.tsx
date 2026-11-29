@@ -6,7 +6,7 @@ import { useEffect, useState } from "react"
 
 import { PetPicker } from "@/components/bookings/new-booking/pet-picker"
 import { BillCard, type BillCustomer } from "@/components/checkout/bill-card"
-import { ItemCatalog, type CatalogItem } from "@/components/checkout/item-catalog"
+import { ItemCatalog, type CatalogItem, type CheckoutSize } from "@/components/checkout/item-catalog"
 import { ReceiptView } from "@/components/checkout/receipt-view"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
@@ -35,6 +35,9 @@ import type { MemberLevel } from "@/lib/customers"
 import { ALL_METHODS_ON, getSetting, type PaymentMethodSettings, type ReceiptSettings } from "@/lib/settings"
 import { formatMoney } from "@/lib/format"
 import type { PetSize } from "@/lib/pets"
+
+/** Cats have no size of their own in Checkout: show "Other services". */
+const checkoutSize = (size: PetSize): CheckoutSize => (size === "cat" ? "other" : size)
 
 /** The bill lines for a booking, at the prices saved on the booking. */
 function linesFromBooking(b: Booking, setup: BookingSetup): BillLine[] {
@@ -86,7 +89,9 @@ export function CheckoutScreen() {
 
   const [booking, setBooking] = useState<Booking | null>(null)
   const [customer, setCustomer] = useState<BillCustomer | null>(null)
-  const [size, setSize] = useState<PetSize>("small")
+  const [size, setSize] = useState<CheckoutSize>("small")
+  // Has staff tapped the size row themselves? (Then their choice wins over the pet's size.)
+  const [sizeChosen, setSizeChosen] = useState(false)
   const [lines, setLines] = useState<BillLine[]>([])
   const [method, setMethod] = useState<PaymentMethod | null>(null)
   const [sendReceipt, setSendReceipt] = useState(true)
@@ -123,7 +128,7 @@ export function CheckoutScreen() {
         if (cancelled || !b) return
         if (paid) return setReceipt({ invoice: paid, justPaid: false })
         setBooking(b)
-        setSize(b.pet.size)
+        setSize(checkoutSize(b.pet.size))
         setLines(linesFromBooking(b, setup))
         setCustomer({
           id: b.customer.id,
@@ -144,7 +149,7 @@ export function CheckoutScreen() {
   // Opened from a pet profile: that pet's owner
   const fromPet = !bookingId && petId ? pets?.find((p) => p.id === petId) : undefined
   const shownCustomer = customer ?? (fromPet ? customerFromPet(fromPet) : null)
-  const shownSize = customer || !fromPet ? size : fromPet.size
+  const shownSize = customer || !fromPet || sizeChosen ? size : checkoutSize(fromPet.size)
 
   const discountPercent = shownCustomer ? discounts[shownCustomer.member_level] : 0
   const { total } = billTotals(lines, discountPercent)
@@ -176,6 +181,7 @@ export function CheckoutScreen() {
 
   function startOver() {
     setReceipt(null)
+    setSizeChosen(false)
     setBooking(null)
     setCustomer(null)
     setLines([])
@@ -235,7 +241,16 @@ export function CheckoutScreen() {
         <p className="text-[14px] text-muted-foreground">Loading…</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] md:items-start">
-          <ItemCatalog setup={setup} size={shownSize} onSizeChange={setSize} lines={lines} onToggle={toggle} />
+          <ItemCatalog
+            setup={setup}
+            size={shownSize}
+            onSizeChange={(s) => {
+              setSize(s)
+              setSizeChosen(true)
+            }}
+            lines={lines}
+            onToggle={toggle}
+          />
           <div className="md:sticky md:top-0">
             <BillCard
               customer={shownCustomer}
@@ -270,7 +285,7 @@ export function CheckoutScreen() {
             selectedId={null}
             onSelect={(p) => {
               setCustomer(customerFromPet(p))
-              setSize(p.size)
+              setSize(checkoutSize(p.size))
               setChoosing(false)
             }}
             onAddNew={() => router.push("/customers")}

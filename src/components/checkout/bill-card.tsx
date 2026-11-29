@@ -102,7 +102,7 @@ export function BillCard({
 
       {/* Lines */}
       {lines.length === 0 ? (
-        <p className="rounded-lg bg-muted px-3.5 py-3 text-[14px] text-muted-foreground">Tap items on the left to add them.</p>
+        <p className="rounded-lg bg-muted px-3.5 py-3 text-[14px] text-muted-foreground">Tap items to add them.</p>
       ) : (
         <ul className="flex flex-col">
           {lines.map((l) => (
