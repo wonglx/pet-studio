@@ -472,7 +472,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
         </section>
 
         {/* Summary (like a receipt) */}
-        <aside className="flex flex-col gap-4 border-t border-border bg-background p-5 max-md:pb-28 md:min-h-0 md:overflow-y-auto md:border-t-0 md:border-l">
+        <aside className="flex flex-col gap-4 border-t border-border bg-background p-5 max-md:pb-6 md:min-h-0 md:overflow-y-auto md:border-t-0 md:border-l">
           <h3 className="section-label">Summary</h3>
           {pet ? (
             <div className="flex items-center gap-3">
@@ -546,8 +546,9 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
         </aside>
       </div>
 
-      {/* Phone: sticky confirm bar */}
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card p-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden">
+      {/* Phone: confirm bar stuck to the bottom of the window while scrolling.
+          ("sticky", not "fixed": the window's open animation breaks "fixed".) */}
+      <div className="sticky bottom-0 z-10 mt-auto border-t border-border bg-card p-3 pb-[max(12px,env(safe-area-inset-bottom))] md:hidden">
         <Button size="lg" className="w-full" disabled={busy} onClick={save}>
           {busy ? "Saving…" : `${editing ? "Save" : "Confirm"} · ${formatMoney(total)}`}
         </Button>

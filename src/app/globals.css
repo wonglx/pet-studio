@@ -133,6 +133,22 @@
 }
 
 @layer base {
+  /* Press feedback: anything tappable darkens a little while a finger is on it */
+  button:not(:disabled),
+  a[href],
+  [role="button"],
+  [role="radio"],
+  [role="tab"] {
+    transition: filter 80ms ease-out;
+  }
+  button:not(:disabled):active,
+  a[href]:active,
+  [role="button"]:active,
+  [role="radio"]:active,
+  [role="tab"]:active {
+    filter: brightness(0.9);
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

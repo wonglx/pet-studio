@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next"
 import { Inter, Noto_Sans_SC } from "next/font/google"
 
+import { PressFeedback } from "@/components/layout/press-feedback"
+
 import "./globals.css"
 
 const inter = Inter({
@@ -41,7 +43,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${notoSansSC.variable} h-full`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <PressFeedback />
+        {children}
+      </body>
     </html>
   )
 }
