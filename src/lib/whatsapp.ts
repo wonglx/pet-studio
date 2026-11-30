@@ -1,19 +1,21 @@
 // WhatsApp messages sent BY HAND: the app fills in a saved template and opens
 // WhatsApp with the text ready; staff press Send. No Meta account or fees.
 import { bookingTotal, type Booking } from "@/lib/bookings"
-import type { Invoice } from "@/lib/checkout"
+import { PAYMENT_LABEL, type Invoice } from "@/lib/checkout"
 import { formatDay, formatMoney, formatTime } from "@/lib/format"
 import { formatPhone } from "@/lib/phone"
+import type { CreditNote } from "@/lib/refunds"
 import { getSetting } from "@/lib/settings"
 import { getSupabase } from "@/lib/supabase/client"
 
-export type TemplateKey = "confirmation" | "reminder" | "ready" | "receipt" | "cancelled"
+export type TemplateKey = "confirmation" | "reminder" | "ready" | "receipt" | "refund" | "cancelled"
 
 export const TEMPLATE_LABEL: Record<TemplateKey, string> = {
   confirmation: "Booking confirmed",
   reminder: "Reminder (day before)",
   ready: "Ready for pick-up",
   receipt: "Receipt",
+  refund: "Refund (credit note)",
   cancelled: "Booking cancelled",
 }
 
@@ -22,7 +24,9 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, string> = {
   reminder:
     "Hi {owner}, a friendly reminder: {pet}'s {service} at {shop} is tomorrow, {when}. Reply here if you need to change it. Thank you!",
   ready: "Hi {owner}, {pet} is ready for pick-up at {shop}. See you soon!",
-  receipt: "Hi {owner}, thank you for visiting {shop}!\n\nReceipt {date}\n{items}\nTotal paid: {total}\n\nSee you again soon!",
+  receipt: "Hi {owner}, thank you for visiting {shop}!\n\nReceipt {number}, {date}\n{items}\nTotal paid: {total}\n\nSee you again soon!",
+  refund:
+    "Hi {owner}, we have refunded {total} to you by {method}.\n\nCredit note {number} for receipt {invoice}, {date}\n{items}\n\nThank you, {shop}",
   cancelled:
     "Hi {owner}, your booking for {pet} ({service}, {when}) at {shop} has been cancelled. Reply here if you would like to book another time.",
 }
@@ -35,7 +39,10 @@ export const BLANKS = {
   when: "Date and time (hotel: check-in – check-out)",
   date: "Date",
   time: "Time",
-  total: "Price / amount paid",
+  total: "Price / amount paid / amount refunded",
+  number: "Receipt or credit note number",
+  invoice: "Receipt number a refund is for",
+  method: "How it was paid / refunded",
   items: "Receipt lines (1., 2., …)",
   shop: "Shop name",
   shop_phone: "Shop phone",
@@ -84,9 +91,31 @@ export function receiptValues(inv: Invoice, petName: string, shop: ShopInfo): Bl
   return {
     owner: inv.customer.name,
     pet: petName,
+    number: inv.invoice_no,
+    method: PAYMENT_LABEL[inv.payment_method],
     date: formatDay(inv.paid_at),
     time: formatTime(inv.paid_at),
     total: formatMoney(inv.total),
+    items: items.join("\n"),
+    shop: shop.name,
+    shop_phone: shop.phone,
+  }
+}
+
+/** Blank values for a credit note (refund). */
+export function creditNoteValues(cn: CreditNote, inv: Invoice, petName: string, shop: ShopInfo): BlankValues {
+  const items = cn.credit_note_lines.map(
+    (l, i) => `${i + 1}. ${l.description}${Number(l.qty) !== 1 ? ` × ${Number(l.qty)}` : ""} – ${formatMoney(l.amount)}`
+  )
+  return {
+    owner: inv.customer.name,
+    pet: petName,
+    number: cn.credit_no,
+    invoice: inv.invoice_no,
+    method: PAYMENT_LABEL[cn.refund_method],
+    date: formatDay(cn.refunded_at),
+    time: formatTime(cn.refunded_at),
+    total: formatMoney(cn.amount),
     items: items.join("\n"),
     shop: shop.name,
     shop_phone: shop.phone,

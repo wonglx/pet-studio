@@ -195,7 +195,13 @@ export const EXPORTS = {
   payments: {
     label: "Payments",
     table: "invoices",
-    select: "paid_at, subtotal, discount, total, payment_method, customer:customer_id(name, phone_e164), invoice_lines(description, qty, unit_price, amount)",
+    select: "invoice_no, paid_at, subtotal, discount, total, payment_method, customer:customer_id(name, phone_e164), invoice_lines(description, qty, unit_price, amount)",
+  },
+  refunds: {
+    label: "Refunds (credit notes)",
+    table: "credit_notes",
+    select:
+      "credit_no, refunded_at, amount, refund_method, reason, note, restocked, invoice:invoice_id(invoice_no), customer:customer_id(name, phone_e164), credit_note_lines(description, qty, amount)",
   },
 } as const
 

@@ -24,6 +24,9 @@ const EXAMPLE: BlankValues = {
   date: "Tue 1 Dec",
   time: "10:00",
   total: "RM 50.00",
+  number: "INV-000123",
+  invoice: "INV-000123",
+  method: "Cash",
   items: "1. Bath · Small – RM 40.00\n2. Nail trim – RM 10.00",
 }
 
