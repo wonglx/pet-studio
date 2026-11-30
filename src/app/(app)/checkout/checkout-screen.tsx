@@ -12,6 +12,7 @@ import { ItemCatalog, type CatalogItem, type CheckoutSize } from "@/components/c
 import { CreditNoteView } from "@/components/checkout/credit-note-view"
 import { PastReceiptsDialog } from "@/components/checkout/past-receipts-dialog"
 import { ReceiptView } from "@/components/checkout/receipt-view"
+import { ReceiptPrintShare } from "@/components/checkout/receipt-print-share"
 import { RefundDialog } from "@/components/checkout/refund-dialog"
 import { useStaff } from "@/components/staff/staff-provider"
 import { PageHeader } from "@/components/layout/page-header"
@@ -348,6 +349,7 @@ export function CheckoutScreen() {
                   Send receipt on WhatsApp
                 </WhatsAppSendButton>
               ) : null}
+              <ReceiptPrintShare invoice={receipt.invoice} footer={receiptFooter} />
               <Button className="w-full sm:flex-1" onClick={startOver}>
                 New checkout
               </Button>

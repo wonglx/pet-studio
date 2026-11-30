@@ -192,6 +192,10 @@ Design mockups exist for every screen below — follow their layout.
   kept on `invoices.walkin_name`; the receipt shows "Name (walk-in)" and has no WhatsApp button.
   With a phone = `record_payment` finds that customer or saves a new one, so the receipt can go on WhatsApp.
   The Walk-in row is hidden from the Customers list.
+- **Print & Share** (added on request): every receipt has **Print** (iPad print sheet / AirPrint; only a plain
+  72mm-wide black-and-white copy goes on paper, so it suits an 80mm receipt printer or the top of an A4 page) and
+  **Share** (the share sheet with the receipt as a PNG picture: WhatsApp, AirDrop, Save Image; computers download it).
+  Both use `receiptData()` in `src/lib/receipt.ts`, so they match the screen (walk-ins, discounts, refunds).
 
 ### 4.8 Settings (iPad Settings style)
 - Left menu in 3 grouped white cards, text + chevron only (**no coloured icons**):
