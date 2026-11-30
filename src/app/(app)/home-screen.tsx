@@ -83,7 +83,7 @@ export function HomeScreen() {
   )
   // Reminders sent today (by hand, from Home or booking details)
   const remindersSent = bookings ? bookings.filter((b) => b.reminder_sent_at && klDate(b.reminder_sent_at) === today).length : null
-  const hello = `${greeting(Math.floor(klMinutes(now) / 60))}, ${staff.name}!`
+  const hello = `${greeting(Math.floor(klMinutes(now) / 60))}, ${staff.name}! 🐾`
   const reload = () => setVersion((v) => v + 1)
 
   return (

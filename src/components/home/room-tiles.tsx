@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react"
+import { ChevronRight, PawPrint } from "lucide-react"
 import Link from "next/link"
 
 import type { Booking, RoomRow } from "@/lib/bookings"
@@ -37,10 +37,13 @@ export function RoomTiles({ rooms, occupants, onOpen }: { rooms: RoomRow[] | nul
                 key={r.id}
                 href="/hotel"
                 aria-label={`Room ${r.code}: empty`}
-                className="flex min-h-[64px] flex-col items-start justify-center rounded-lg border-[1.5px] border-dashed border-[#C7C7CC] px-3 py-2"
+                className="flex min-h-[64px] flex-col items-start justify-center rounded-lg border border-dashed border-line-strong px-3 py-2"
               >
                 <span className="text-[13px] font-bold">{r.code}</span>
-                <span className="text-[13px] text-muted-foreground">Empty</span>
+                <span className="flex items-center gap-1 text-[13px] text-muted-foreground">
+                  <PawPrint className="size-3.5 text-line-strong" strokeWidth={1.75} aria-hidden />
+                  Empty
+                </span>
               </Link>
             )
           })}

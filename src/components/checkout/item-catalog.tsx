@@ -145,7 +145,7 @@ export function ItemCatalog({
                 disabled={out}
                 onClick={() => onToggle(item)}
                 className={cn(
-                  "relative flex min-h-[92px] flex-col items-start justify-between rounded-xl border-2 bg-card p-3.5 text-left transition-colors",
+                  "relative flex min-h-[92px] flex-col items-start justify-between rounded-xl border bg-card p-3.5 text-left transition-colors",
                   on ? "border-primary" : "border-border",
                   out && "opacity-50"
                 )}

@@ -42,36 +42,45 @@ Rules:
 
 ## 3. Design system (match exactly)
 
-Style: clean, simple, iPadOS-like. White cards on a light grey background, **one blue accent**,
-lots of white space, no gradients, no emoji, no heavy shadows.
+Style: calm and minimal, MUJI-like (the owner chose this; it also follows the lash app's feel).
+Off-white cards on a light cream background, **one kraft-brown accent**, warm brown-grey text,
+fine 1px hairline borders, lots of white space, no gradients, no heavy shadows. A few small paw prints
+are welcome as decoration (🐾 after the Home greeting, a light `PawPrint` icon in empty states and
+empty room tiles); no other emoji.
+
+Interaction (same as the lash app): anything tappable turns soft beige (`accent-soft`) on hover and while
+pressed, and things with a full outline also get a brown edge (rules in `globals.css`, add `keep-bg` to opt out).
+Filled brown buttons darken to `#674D34` and have a soft brown shadow. Colour-tag blocks get a brown ring instead.
+PIN keys are round (76px), fill brown while pressed; dots pop in and shake red on a wrong PIN.
 
 ### Colours
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#F2F2F7` | Page background |
-| `card` | `#FFFFFF` | Cards, sidebar |
-| `border` | `#EDEDF0` | Card borders, dividers (`#F2F2F5` for inner row lines) |
-| `text` | `#1C1C1E` | Main text |
-| `muted` | `#6E6E73` | Secondary text, labels |
-| `accent` | `#0A66D9` | Primary buttons, selected states, links, "now" line |
-| `accent-soft` | `#E8F0FE` | Selected nav item, selected chips background |
-| `today-col` | `#EEF4FF` | Today column on timelines |
-| `success` | `#34C759` | WhatsApp toggle, "free" dots |
-| `danger-bg / danger` | `#FFF1F0` / `#C4291C` | Allergy and warning tags |
-| `warn-bg / warn` | `#FFF4E5` / `#9A5B00` | Soft warnings |
+| `bg` | `#F9F6F0` | Page background (light cream) |
+| `card` | `#FFFEFB` | Cards, sidebar |
+| `border` | `#EEE8DE` | Card borders, dividers, always 1px (`#F4EFE7` for inner row lines) |
+| `line-strong` | `#D6CCBE` | Dashed "add"/"empty" borders, chevrons, empty PIN dots, paw prints |
+| `text` | `#3D3631` | Main text |
+| `muted` | `#716659` | Secondary text, labels |
+| `accent` | `#806245` | Primary buttons, selected states, links, "now" line (hover `#674D34`) |
+| `accent-soft` | `#F1E9DC` | Selected nav item, selected chips, hover/press background (text on it `#6E5236`) |
+| `today-col` | `#FBF6EC` | Today column on timelines |
+| `success` | `#7E9A6C` | Switches, "free" dots (green text: `#4E6B3F`) |
+| `danger-bg / danger` | `#FAEDE8` / `#A33A2C` | Allergy and warning tags |
+| `warn-bg / warn` | `#FAF0DC` / `#8A5A12` | Soft warnings |
 
 **Colour tags** (staff pick one per booking; shown on calendar & hotel timeline):
 | Tag | Soft fill | Strong (dot/border) |
 |---|---|---|
-| pink | `#FDECF1` | `#F07A9B` |
-| peach | `#FFF0E6` | `#FF8A4C` |
-| yellow | `#FFF6DB` | `#F5B400` |
-| mint | `#E8F7F0` | `#34C77B` |
-| sky | `#E8F1FD` | `#3B82F6` |
-| lavender | `#F1EDFC` | `#8B6CF0` |
-| grey | `#F2F2F4` | `#AEAEB2` (also used for checked-out stays) |
+| pink | `#F6E6E4` | `#D48C8C` |
+| peach | `#F8E9DC` | `#D9935E` |
+| yellow | `#F6EED6` | `#CFA640` |
+| mint | `#E6EFE1` | `#7FA874` |
+| sky | `#E3EBF0` | `#6F93B3` |
+| lavender | `#ECE6EE` | `#9C88B0` |
+| grey | `#EFEBE5` | `#B2AA9F` (also used for checked-out stays) |
 
-Text on any tag fill is always `text` (`#1C1C1E`). Keep contrast ≥ 4.5:1.
+Tags are soft, dusty tones that sit quietly on cream. Text on any tag fill is always `text` (`#3D3631`). Keep contrast ≥ 4.5:1.
 
 ### Type
 - Font: **Inter** (Google Fonts), fallback `system-ui`. Add `Noto Sans SC` as fallback for Chinese names.
@@ -84,8 +93,8 @@ Text on any tag fill is always `text` (`#1C1C1E`). Keep contrast ≥ 4.5:1.
 
 ### Layout
 - Designed for iPad landscape (1180 × 820 CSS px) — must also work on larger iPads.
-- Left **sidebar** 220px, white, right border. Top: round shop logo (84px) + "Joey's Pet Studio" + "Pet Boarding · Bath".
-- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + `accent` text):
+- Left **sidebar** 220px, card colour, right border. Top: round shop logo (84px) + "Joey's Pet Studio" + "Pet Boarding · Bath".
+- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + bold brown text, other icons muted):
   **Home · Bookings · Pet Hotel · Customers · Checkout · Settings**
 - "New Booking" primary button always at the top-right of Home, Bookings and Pet Hotel.
 
@@ -104,7 +113,7 @@ Pets never have uploaded photos — this keeps the app simple and free (no file 
 ### Phone layout (same app, responsive)
 One codebase for iPad and iPhone. Below 768px wide:
 - Sidebar becomes a **bottom tab bar** (Home · Bookings · Hotel · Customers · Checkout), 82px, icons + labels. Settings opens from the Home header.
-- Header: page title + round blue "+" (New Booking).
+- Header: page title + round brown "+" (New Booking); Lock and Settings are round outlined buttons next to it on Home.
 - Home: 4 small stat cards (2×2), Today list, Hotel rooms as 4×2 mini tiles.
 - Bookings: week strip, staff segmented control (All / each staff), vertical list of booking cards (time left, staff tag on card).
 - Pet Hotel: 3 stat cards, compact 7-day timeline (room code + bars with pet name only, today column + now line), then "Today's check-ins & outs" list.
@@ -128,7 +137,7 @@ Design mockups exist for every screen below — follow their layout.
 - Right card: hotel rooms as small tiles (room code + pet name, or dashed "Empty"). "Timeline ›".
 
 ### 4.3 Bookings (calendar)
-- Week strip (Mon–Sun, selected day = blue). Day / Week / Month toggle (Day view first).
+- Week strip (Mon–Sun, selected day = brown). Day / Week / Month toggle (Day view first).
 - **Day view**: one column per staff member + "Unassigned"; time axis 10:00–18:00 (from opening hours); booking cards
   placed by start/end time, coloured by colour tag (soft fill + 6px left border in strong colour), showing pet, breed · service,
   status (Confirmed · Reminder sent / Pending / In progress / Done).
@@ -137,11 +146,11 @@ Design mockups exist for every screen below — follow their layout.
 
 ### 4.4 Pet Hotel (timeline)
 - 4 stat cards: Rooms · Staying tonight · Check-outs today · Empty.
-- Grid: one row per room (code + room type), 7 day columns (header shows weekday + date; today = blue pill).
+- Grid: one row per room (code + room type), 7 day columns (header shows weekday + date; today = brown pill).
 - Each stay is a bar from check-in to check-out time (half-day offsets), coloured by its colour tag:
   dot + pet name, then `26/11 – 30/11 · 4 nights`. Future bookings = white bar with dashed border.
   Checked-out = grey. Empty row shows "Empty · tap to check a pet in".
-- Today column tinted `today-col`, plus a 2px blue **now line** at the current time (moves live).
+- Today column tinted `today-col`, plus a 2px brown **now line** at the current time (moves live).
 - Legend at the bottom. Swipe/arrows to move weeks.
 
 ### 4.5 New Booking (large modal, 3 columns)
@@ -166,7 +175,7 @@ Design mockups exist for every screen below — follow their layout.
 - No vaccine section.
 
 ### 4.7 Checkout
-- Left: size toggle (Small / Medium / Large), category chips (Bath · Hotel · Add-ons · Products), item cards grid (tap to add, blue check when added).
+- Left: size toggle (Small / Medium / Large), category chips (Bath · Hotel · Add-ons · Products), item cards grid (tap to add, brown check when added).
 - Right: bill — customer, line items (remove ×), Subtotal, member discount, **Total**,
   payment method 2×2: **Cash · Card · DuitNow QR · Touch 'n Go**, big **Charge RM …** button; after payment the receipt has a **Send receipt on WhatsApp** button.
 - Phase 1: payment is recorded manually (staff confirm the customer paid). No payment gateway yet.

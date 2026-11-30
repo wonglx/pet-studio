@@ -89,7 +89,7 @@ export function StockSection() {
                 {s.expiringSoonQty ? <TagPill tone="warn">{s.expiringSoonQty} expiring soon</TagPill> : null}
                 {s.status === "out" ? <TagPill tone="danger">Out of stock</TagPill> : s.status === "low" ? <TagPill tone="warn">Low</TagPill> : null}
               </span>
-              <ChevronRight className="size-4 shrink-0 text-[#C7C7CC]" />
+              <ChevronRight className="size-4 shrink-0 text-line-strong" />
             </button>
           ))
         )}
@@ -159,7 +159,7 @@ function ProductStockForm({ stock, today, onChanged }: { stock: ProductStock; to
         >
           {receive.state === "saving" ? "Saving…" : `Add ${/^\d+$/.test(qty) && Number(qty) > 0 ? qty + " " : ""}to stock`}
         </Button>
-        {receive.state === "saved" ? <p role="status" className="text-[13px] font-semibold text-[#1E7A4C]">Added to stock.</p> : null}
+        {receive.state === "saved" ? <p role="status" className="text-[13px] font-semibold text-success-ink">Added to stock.</p> : null}
       </section>
 
       {/* Batches on the shelf */}
@@ -244,7 +244,7 @@ function ProductStockForm({ stock, today, onChanged }: { stock: ProductStock; to
                     {m.note ? ` · ${m.note}` : ""}
                   </span>
                 </span>
-                <span className={cn("shrink-0 font-semibold tabular-nums", m.change > 0 ? "text-[#1E7A4C]" : "text-foreground")}>
+                <span className={cn("shrink-0 font-semibold tabular-nums", m.change > 0 ? "text-success-ink" : "text-foreground")}>
                   {m.change > 0 ? `+${m.change}` : m.change}
                 </span>
               </li>
@@ -268,7 +268,7 @@ function AdjustBatch({ batch, expired, onDone, onCancel }: { batch: Batch; expir
     { value: "adjusted", label: "Count fix" },
   ] as const
   return (
-    <div className="flex flex-col gap-3 rounded-xl border-2 border-primary p-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-primary p-4">
       <p className="text-[15px] font-bold">
         {expired ? "Write off this batch" : "Adjust this batch"} ({batch.qty_left} left)
       </p>

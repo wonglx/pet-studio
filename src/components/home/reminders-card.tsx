@@ -33,7 +33,7 @@ export function RemindersCard({ bookings, onSent }: { bookings: Booking[]; onSen
               </span>
             </span>
             {b.reminder_sent_at ? (
-              <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#1E7A4C]">
+              <span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-success-ink">
                 <Check className="size-4" strokeWidth={2.5} /> Sent
               </span>
             ) : messages ? (

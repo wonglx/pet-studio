@@ -59,7 +59,7 @@ export function SaveBar({ state, error, onSave, label = "Save", disabled }: { st
       <FormError message={error} />
       <div className="flex items-center justify-end gap-3">
         {state === "saved" ? (
-          <span role="status" className="flex items-center gap-1 text-[14px] font-semibold text-[#1E7A4C]">
+          <span role="status" className="flex items-center gap-1 text-[14px] font-semibold text-success-ink">
             <Check className="size-4" strokeWidth={2.5} /> Saved
           </span>
         ) : null}

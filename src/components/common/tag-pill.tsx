@@ -7,7 +7,7 @@ const TONES: Record<Tone, string> = {
   warn: "bg-warn-soft text-warn", // behaviour warnings
   neutral: "bg-tag-grey text-muted-foreground", // neutered, cancelled
   accent: "bg-accent text-accent-foreground", // VIP, confirmed
-  success: "bg-tag-mint text-[#1E7A4C]", // done
+  success: "bg-tag-mint text-success-ink", // done
 }
 
 /** Small rounded label, e.g. "Allergy: chicken", "VIP", "Neutered". */

@@ -138,7 +138,7 @@ export function PetPicker({
       <button
         type="button"
         onClick={onAddNew}
-        className="flex h-11 items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#C7C7CC] text-[14px] font-semibold text-primary"
+        className="flex h-11 items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong text-[14px] font-semibold text-primary"
       >
         <Plus className="size-4" strokeWidth={2.5} /> New pet / customer
       </button>

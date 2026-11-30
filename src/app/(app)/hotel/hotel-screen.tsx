@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronLeft, ChevronRight, LogIn, LogOut } from "lucide-react"
+import { EmptyNote } from "@/components/common/empty-note"
 import { useEffect, useMemo, useState } from "react"
 
 import { BookingDetailsDialog } from "@/components/bookings/booking-details-dialog"
@@ -157,7 +158,7 @@ export function HotelScreen() {
           <section className="rounded-xl border border-border bg-card md:hidden">
             <h2 className="section-label px-4 pt-4 pb-2">Today&apos;s check-ins &amp; outs</h2>
             {todayMoves.length === 0 ? (
-              <p className="px-4 pb-4 text-[14px] text-muted-foreground">Nothing today.</p>
+              <EmptyNote className="px-4 pb-4">Nothing today.</EmptyNote>
             ) : (
               <ul>
                 {todayMoves.map(({ b, kind, at }) => (

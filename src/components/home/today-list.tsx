@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react"
+import { EmptyNote } from "@/components/common/empty-note"
 import Link from "next/link"
 
 import { serviceLabel } from "@/components/bookings/booking-card"
@@ -31,7 +32,7 @@ export function TodayList({ bookings, today, onOpen }: { bookings: Booking[] | n
       {bookings === null ? (
         <p className="px-5 pb-5 text-[14px] text-muted-foreground">Loading…</p>
       ) : bookings.length === 0 ? (
-        <p className="px-5 pb-5 text-[14px] text-muted-foreground">No bookings today.</p>
+        <EmptyNote className="px-5 pb-5">No bookings today.</EmptyNote>
       ) : (
         <ul>
           {bookings.map((b) => {

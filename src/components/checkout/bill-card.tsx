@@ -169,7 +169,7 @@ export function BillCard({
               aria-checked={method === m}
               onClick={() => onMethod(m)}
               className={cn(
-                "flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-lg border-2 px-1 text-[12px] font-semibold md:flex-row md:gap-2 md:text-[14px]",
+                "flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-lg border px-1 text-[12px] font-semibold md:flex-row md:gap-2 md:text-[14px]",
                 method === m ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card"
               )}
             >
