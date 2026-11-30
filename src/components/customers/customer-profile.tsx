@@ -248,6 +248,11 @@ function OwnerCard({
           <TagPill tone="warn">{loaded.noShows === 1 ? "1 no-show" : `${loaded.noShows} no-shows`}</TagPill>
         </Row>
       ) : null}
+      {loaded && loaded.lates > 0 ? (
+        <Row label="Late">
+          <TagPill tone="warn">{loaded.lates === 1 ? "Late 1 time" : `Late ${loaded.lates} times`}</TagPill>
+        </Row>
+      ) : null}
       {customer.notes ? <Row label="Notes">{customer.notes}</Row> : null}
     </section>
   )

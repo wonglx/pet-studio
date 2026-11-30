@@ -255,7 +255,7 @@ message_log(id, booking_id, to_phone, template, status['queued','sent','failed']
 
 ### Cancelling a booking
 - "Cancel booking" opens a confirm dialog: title "Cancel this booking?", booking summary, **reason chips**
-  (Customer asked · No-show · Pet unwell · Shop closed · Other), optional note, toggle **"Tell the owner on WhatsApp"** (on by default),
+  (Customer late · Customer asked · No-show · Pet unwell · Shop closed · Other), optional note, toggle **"Tell the owner on WhatsApp"** (on by default),
   info text, buttons **Keep booking** (grey) and **Cancel booking** (red `#D70015`).
 - On cancel: set `status = 'cancelled'`, save `cancelled_at`, `cancelled_by`, `cancel_reason`, `cancel_note`. **Never delete the row.**
 - The time slot / hotel room becomes free immediately (cancelled bookings are excluded from the overlap constraint).
@@ -263,14 +263,26 @@ message_log(id, booking_id, to_phone, template, status['queued','sent','failed']
 - Cancelled bookings are hidden from the calendar and hotel timeline by default ("Show cancelled" filter), but stay in the pet's
   visit history with a grey "Cancelled" pill and the reason.
 - **Restore**: owner can restore a cancelled booking if the slot/room is still free.
-- Only bookings that are not yet checked out/paid can be cancelled. If a deposit was paid, show "Record refund" (manual, phase 1).
-- "No-show" is counted per customer and shown on the customer profile (e.g. "2 no-shows").
+- Bookings that already started (In progress / checked in) or a bath marked Done but **not paid** can still be cancelled;
+  the dialog then shows a yellow note. Paid bookings can't be cancelled (use a refund). If a deposit was paid, show "Record refund" (manual, phase 1).
+- "No-show" is counted per customer and shown on the customer profile (e.g. "2 no-shows"). "Customer late" (cancel or move reason)
+  is counted the same way ("Late 2 times").
+
+### Changing the time (customer late, leaving early, staying longer) — added on request
+- Booking details › **Change time** (any unlocked staff; not for cancelled, checked-out or paid bookings). RPC `change_booking_time`.
+- Bath: quick chips **+15 min · +30 min · +1 hour · Other time…** (date + start); length and staff stay the same. Warn (don't block)
+  if the staff member has another bath then. A started bath goes back to **Confirmed**.
+- Hotel: **− 1 night (leave early) · + 1 night (stay longer)** or pick dates. Once checked in, only the check-out can change.
+  Nights and room price are worked out again; the room can't be extended into another pet's stay (overlap rule).
+- Reason chips: Customer late · Customer asked · Shop's choice · Other. The first move saves `original_start_at` / `original_end_at`
+  (details show "Moved from 14:00 · Customer late"); `moved_at`, `moved_by`, `move_reason` hold the last move.
+- After saving, if "Tell the owner on WhatsApp" is on, offer the **Time changed** template.
 
 ## 7. WhatsApp messages (sent by hand — free)
 
 The owner chose **not** to use the paid Meta WhatsApp Cloud API. Messages are sent by hand instead:
-- Settings › **WhatsApp messages** holds 5 editable templates (booking confirmed, reminder the day before,
-  pet ready for pick-up, receipt, booking cancelled) with blanks like `{owner}`, `{pet}`, `{when}`, `{total}`, `{items}`.
+- Settings › **WhatsApp messages** holds editable templates (booking confirmed, reminder the day before,
+  pet ready for pick-up, receipt, refund, booking cancelled, time changed) with blanks like `{owner}`, `{pet}`, `{when}`, `{total}`, `{items}`.
   Saved in `settings` key `whatsapp_templates`; empty = use the built-in default text.
 - A "Send" button fills in the template and opens `https://wa.me/<number>?text=<message>`; staff press Send in WhatsApp.
 - Home shows **Reminders for tomorrow** (bookings with `whatsapp_reminder = true`). Sending one sets `reminder_sent_at`.

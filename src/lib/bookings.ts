@@ -18,6 +18,7 @@ export const BOOKING_STATUS_LABEL = {
 export type BookingStatus = keyof typeof BOOKING_STATUS_LABEL
 
 export const CANCEL_REASON_LABEL = {
+  customer_late: "Customer late",
   customer_asked: "Customer asked",
   no_show: "No-show",
   pet_unwell: "Pet unwell",
@@ -26,6 +27,15 @@ export const CANCEL_REASON_LABEL = {
 } as const
 
 export type CancelReason = keyof typeof CANCEL_REASON_LABEL
+
+export const MOVE_REASON_LABEL = {
+  customer_late: "Customer late",
+  customer_asked: "Customer asked",
+  shop: "Shop's choice",
+  other: "Other",
+} as const
+
+export type MoveReason = keyof typeof MOVE_REASON_LABEL
 
 /** Statuses that hold a room / time slot (cancelled and checked-out don't). */
 export const ACTIVE_STATUSES: BookingStatus[] = ["pending", "confirmed", "in_progress"]
@@ -53,6 +63,12 @@ export type Booking = {
   cancel_reason: CancelReason | null
   cancel_note: string | null
   cancelled_at: string | null
+  /** Set once the time was changed: the time it had before the first change */
+  original_start_at: string | null
+  original_end_at: string | null
+  move_reason: MoveReason | null
+  /** Receipts for this booking (paid bookings can't be cancelled or moved) */
+  invoices: { id: string }[]
   pet: {
     id: string
     name: string
@@ -118,12 +134,12 @@ export type PickPet = {
 
 const BOOKING_SELECT =
   "id, kind, status, start_at, end_at, staff_id, room_id, tag_color, notes, whatsapp_reminder, reminder_sent_at, " +
-  "base_price, nights, bath_service_id, cancel_reason, cancel_note, cancelled_at, " +
+  "base_price, nights, bath_service_id, cancel_reason, cancel_note, cancelled_at, original_start_at, original_end_at, move_reason, " +
   "bath:bath_service_id(id, name, duration_min), " +
   "pet:pet_id(id, name, breed, species, size, allergies, behaviour_notes, avatar_icon, avatar_color), " +
   "customer:customer_id(id, name, phone_e164, member_level), " +
   "staff:staff_id(name), room:room_id(code), " +
-  "booking_addons(price, service:service_id(id, name))"
+  "booking_addons(price, service:service_id(id, name)), invoices(id)"
 
 /** Bookings that overlap [fromIso, toIso). */
 export async function listBookings(fromIso: string, toIso: string): Promise<Booking[]> {
@@ -268,6 +284,18 @@ export async function cancelBooking(id: string, reason: CancelReason, note: stri
     p_reason: reason,
     p_note: note,
     p_notify: notify,
+  })
+  if (error) throw error
+}
+
+/** Move a booking (customer late, leaving early, staying longer). Hotel: nights and price are worked out again. */
+export async function changeBookingTime(id: string, startIso: string, endIso: string, nights: number | null, reason: MoveReason) {
+  const { error } = await getSupabase().rpc("change_booking_time", {
+    p_id: id,
+    p_start_at: startIso,
+    p_end_at: endIso,
+    p_nights: nights,
+    p_reason: reason,
   })
   if (error) throw error
 }
