@@ -30,7 +30,7 @@ const GROUPS = [
     { id: "staff", label: "Staff & PIN", Section: StaffPinSection },
   ],
   [
-    { id: "whatsapp", label: "WhatsApp reminders", Section: WhatsAppSection },
+    { id: "whatsapp", label: "WhatsApp messages", Section: WhatsAppSection },
     { id: "payments", label: "Payment methods", Section: PaymentMethodsSection },
     { id: "receipts", label: "Receipts", Section: ReceiptsSection },
     { id: "data", label: "Data & backup", Section: DataBackupSection },

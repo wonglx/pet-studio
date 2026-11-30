@@ -33,8 +33,6 @@ export function BillCard({
   discountPercent,
   method,
   onMethod,
-  sendReceipt,
-  onSendReceipt,
   onCharge,
   busy,
   error,
@@ -49,8 +47,6 @@ export function BillCard({
   discountPercent: number
   method: PaymentMethod | null
   onMethod: (m: PaymentMethod) => void
-  sendReceipt: boolean
-  onSendReceipt: (v: boolean) => void
   onCharge: () => void
   busy: boolean
   error: string | null
@@ -184,21 +180,11 @@ export function BillCard({
         })}
       </div>
 
-      <label className="flex min-h-11 items-center gap-3 text-[14px] font-semibold">
-        <input
-          type="checkbox"
-          checked={sendReceipt}
-          onChange={(e) => onSendReceipt(e.target.checked)}
-          className="size-5 accent-[#0A66D9]"
-        />
-        Send receipt on WhatsApp
-      </label>
 
       <FormError message={error} />
 
       <Button size="lg" className="w-full" disabled={busy || !customer || lines.length === 0 || !method} onClick={onCharge}>
-        <span className="md:hidden">{sendReceipt ? "Charge & send receipt" : `Charge ${formatMoney(total)}`}</span>
-        <span className="hidden md:inline">Charge {formatMoney(total)}</span>
+        Charge {formatMoney(total)}
       </Button>
       {!method && lines.length > 0 && customer ? (
         <p className="-mt-2 text-center text-[12px] text-muted-foreground">Choose how the customer pays.</p>

@@ -7,6 +7,8 @@ import { serviceLabel } from "@/components/bookings/booking-card"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Switch } from "@/components/ui/switch"
+import { WhatsAppSendButton } from "@/components/whatsapp/send-button"
+import { useMessageSetup } from "@/components/whatsapp/use-message-setup"
 import { Textarea } from "@/components/ui/textarea"
 import {
   CANCEL_REASON_LABEL,
@@ -16,6 +18,7 @@ import {
   type CancelReason,
 } from "@/lib/bookings"
 import { formatDay, formatTime } from "@/lib/format"
+import { bookingValues, fillTemplate } from "@/lib/whatsapp"
 import { cn } from "@/lib/utils"
 
 /** "Cancel this booking?" — reason chips, note, WhatsApp toggle, Keep / Cancel. */
@@ -45,6 +48,8 @@ function CancelForm({ booking, onCancelled, onKeep }: { booking: Booking; onCanc
   const [notify, setNotify] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [cancelled, setCancelled] = useState(false)
+  const messages = useMessageSetup()
 
   async function confirm() {
     if (!reason) {
@@ -54,8 +59,10 @@ function CancelForm({ booking, onCancelled, onKeep }: { booking: Booking; onCanc
     setBusy(true)
     setError(null)
     try {
-      await cancelBooking(booking.id, reason, note, notify)
-      onCancelled()
+      // Messages are sent by hand now: nothing is queued for automatic sending
+      await cancelBooking(booking.id, reason, note, false)
+      if (notify) setCancelled(true)
+      else onCancelled()
     } catch (err) {
       setError(bookingErrorMessage(err as { code?: string; message?: string }))
       setBusy(false)
@@ -66,6 +73,30 @@ function CancelForm({ booking, onCancelled, onKeep }: { booking: Booking; onCanc
     booking.kind === "hotel"
       ? `${formatDay(booking.start_at)} – ${formatDay(booking.end_at)}`
       : `${formatDay(booking.start_at)}, ${formatTime(booking.start_at)}`
+
+  if (cancelled) {
+    return (
+      <div className="flex flex-col gap-4">
+        <DialogHeader>
+          <DialogTitle>Booking cancelled</DialogTitle>
+          <DialogDescription className="text-[14px]">Tell {booking.customer.name} on WhatsApp: the message is ready, just press Send.</DialogDescription>
+        </DialogHeader>
+        {messages ? (
+          <WhatsAppSendButton
+            variant="default"
+            phone={booking.customer.phone_e164}
+            text={fillTemplate(messages.templates.cancelled, bookingValues(booking, messages.shop))}
+            onSent={() => setTimeout(onCancelled, 300)}
+          >
+            Send message on WhatsApp
+          </WhatsAppSendButton>
+        ) : null}
+        <Button variant="secondary" onClick={onCancelled}>
+          Done
+        </Button>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,7 +136,7 @@ function CancelForm({ booking, onCancelled, onKeep }: { booking: Booking; onCanc
       </label>
       <p className="-mt-2 text-[13px] text-muted-foreground">
         The time slot or room becomes free straight away. The booking stays in the pet&apos;s history.
-        {notify ? " The WhatsApp message is sent once WhatsApp is connected." : ""}
+        {notify ? " Next, WhatsApp opens with the message ready to send." : ""}
       </p>
 
       <FormError message={error} />

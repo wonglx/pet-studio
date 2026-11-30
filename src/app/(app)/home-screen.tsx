@@ -6,12 +6,12 @@ import { BookingDetailsDialog } from "@/components/bookings/booking-details-dial
 import { NewBookingDialog } from "@/components/bookings/new-booking/new-booking-dialog"
 import { StatCard } from "@/components/common/stat-card"
 import { StockNotice } from "@/components/home/stock-notice"
+import { RemindersCard } from "@/components/home/reminders-card"
 import { RoomTiles } from "@/components/home/room-tiles"
 import { TodayList } from "@/components/home/today-list"
 import { PageHeader } from "@/components/layout/page-header"
 import { useStaff } from "@/components/staff/staff-provider"
 import {
-  countRemindersSentToday,
   getBookingSetup,
   listBookings,
   type Booking,
@@ -30,7 +30,6 @@ export function HomeScreen() {
 
   const [setup, setSetup] = useState<BookingSetup | null>(null)
   const [bookings, setBookings] = useState<Booking[] | null>(null)
-  const [remindersSent, setRemindersSent] = useState<number | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [details, setDetails] = useState<Booking | null>(null)
   const [editing, setEditing] = useState<Booking | null>(null)
@@ -59,9 +58,6 @@ export function HomeScreen() {
         setLoadError(null)
       })
       .catch((e: { message?: string }) => !cancelled && setLoadError(e?.message ?? "unknown error"))
-    countRemindersSentToday(from, toIso(addDays(today, 1), "00:00"))
-      .then((n) => !cancelled && setRemindersSent(n))
-      .catch(() => !cancelled && setRemindersSent(0))
     return () => {
       cancelled = true
     }
@@ -76,6 +72,17 @@ export function HomeScreen() {
   )
 
   const count = todayList?.length ?? null
+  // Tomorrow's bookings that want a reminder (bath start / hotel check-in tomorrow)
+  const tomorrow = addDays(today, 1)
+  const reminders = useMemo(
+    () =>
+      (bookings ?? [])
+        .filter((b) => b.whatsapp_reminder && ["pending", "confirmed"].includes(b.status) && klDate(b.start_at) === tomorrow)
+        .sort((a, b) => a.start_at.localeCompare(b.start_at)),
+    [bookings, tomorrow]
+  )
+  // Reminders sent today (by hand, from Home or booking details)
+  const remindersSent = bookings ? bookings.filter((b) => b.reminder_sent_at && klDate(b.reminder_sent_at) === today).length : null
   const hello = `${greeting(Math.floor(klMinutes(now) / 60))}, ${staff.name}!`
   const reload = () => setVersion((v) => v + 1)
 
@@ -105,7 +112,10 @@ export function HomeScreen() {
       {isOwner ? <StockNotice today={today} /> : null}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-start">
-        <TodayList bookings={todayList} today={today} onOpen={setDetails} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <TodayList bookings={todayList} today={today} onOpen={setDetails} />
+          <RemindersCard bookings={reminders} onSent={reload} />
+        </div>
         <RoomTiles rooms={setup?.rooms ?? null} occupants={occupants} onOpen={setDetails} />
       </div>
 

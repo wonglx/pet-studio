@@ -35,6 +35,9 @@ import {
 import type { MemberLevel } from "@/lib/customers"
 import { ALL_METHODS_ON, getSetting, type PaymentMethodSettings, type ReceiptSettings } from "@/lib/settings"
 import { listAvailable } from "@/lib/stock"
+import { fillTemplate, receiptValues } from "@/lib/whatsapp"
+import { WhatsAppSendButton } from "@/components/whatsapp/send-button"
+import { useMessageSetup } from "@/components/whatsapp/use-message-setup"
 import { klDate } from "@/lib/time"
 import { formatMoney } from "@/lib/format"
 import type { PetSize } from "@/lib/pets"
@@ -106,12 +109,12 @@ export function CheckoutScreen() {
   const [sizeChosen, setSizeChosen] = useState(false)
   const [lines, setLines] = useState<BillLine[]>([])
   const [method, setMethod] = useState<PaymentMethod | null>(null)
-  const [sendReceipt, setSendReceipt] = useState(true)
   const [choosing, setChoosing] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [receipt, setReceipt] = useState<{ invoice: Invoice; justPaid: boolean } | null>(null)
+  const [receipt, setReceipt] = useState<{ invoice: Invoice; justPaid: boolean; pet: string } | null>(null)
+  const messages = useMessageSetup()
 
   useEffect(() => {
     Promise.all([
@@ -138,7 +141,7 @@ export function CheckoutScreen() {
     Promise.all([getBooking(bookingId), getBookingInvoice(bookingId)])
       .then(([b, paid]) => {
         if (cancelled || !b) return
-        if (paid) return setReceipt({ invoice: paid, justPaid: false })
+        if (paid) return setReceipt({ invoice: paid, justPaid: false, pet: b.pet.name })
         setBooking(b)
         setSize(checkoutSize(b.pet.size))
         setLines(linesFromBooking(b, setup))
@@ -182,11 +185,11 @@ export function CheckoutScreen() {
     setBusy(true)
     setError(null)
     try {
-      const id = await recordPayment({ bookingId: booking?.id ?? null, customerId: shownCustomer.id, lines, method, sendReceipt })
+      const id = await recordPayment({ bookingId: booking?.id ?? null, customerId: shownCustomer.id, lines, method, sendReceipt: false })
       const invoice = await getInvoice(id)
       setStockVersion((v) => v + 1)
       setConfirming(false)
-      if (invoice) setReceipt({ invoice, justPaid: true })
+      if (invoice) setReceipt({ invoice, justPaid: true, pet: shownCustomer.petName ?? "" })
     } catch (err) {
       setConfirming(false)
       setError(paymentErrorMessage(err as { code?: string; message?: string }))
@@ -202,7 +205,6 @@ export function CheckoutScreen() {
     setCustomer(null)
     setLines([])
     setMethod(null)
-    setSendReceipt(true)
     setError(null)
     router.replace(pathname, { scroll: false })
   }
@@ -214,15 +216,18 @@ export function CheckoutScreen() {
         <ReceiptView
           invoice={receipt.invoice}
           footer={receiptFooter}
-          note={
-            receipt.justPaid
-              ? sendReceipt
-                ? "The receipt will be sent on WhatsApp once WhatsApp is connected."
-                : undefined
-              : "This booking is already paid."
-          }
+          note={receipt.justPaid ? undefined : "This booking is already paid."}
           actions={
             <>
+              {messages ? (
+                <WhatsAppSendButton
+                  className="w-full sm:basis-full"
+                  phone={receipt.invoice.customer.phone_e164}
+                  text={fillTemplate(messages.templates.receipt, receiptValues(receipt.invoice, receipt.pet, messages.shop))}
+                >
+                  Send receipt on WhatsApp
+                </WhatsAppSendButton>
+              ) : null}
               <Button className="w-full sm:flex-1" onClick={startOver}>
                 New checkout
               </Button>
@@ -279,8 +284,6 @@ export function CheckoutScreen() {
               discountPercent={discountPercent}
               method={method}
               onMethod={setMethod}
-              sendReceipt={sendReceipt}
-              onSendReceipt={setSendReceipt}
               onCharge={() => setConfirming(true)}
               busy={busy || booking?.status === "cancelled"}
               error={error}

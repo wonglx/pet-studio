@@ -10,6 +10,8 @@ import { serviceLabel } from "@/components/bookings/booking-card"
 import { CancelBookingDialog } from "@/components/bookings/cancel-booking-dialog"
 import { PetAvatar } from "@/components/pets/pet-avatar"
 import { useStaff } from "@/components/staff/staff-provider"
+import { useMessageSetup } from "@/components/whatsapp/use-message-setup"
+import { WhatsAppSendButton } from "@/components/whatsapp/send-button"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
@@ -23,6 +25,7 @@ import {
 } from "@/lib/bookings"
 import { formatDay, formatMoney, formatTime } from "@/lib/format"
 import { SIZE_LABEL } from "@/lib/pets"
+import { bookingValues, fillTemplate, markReminderSent } from "@/lib/whatsapp"
 import { formatPhone } from "@/lib/phone"
 
 const STATUS_TONE = {
@@ -51,6 +54,9 @@ export function BookingDetailsDialog({
   const [cancelOpen, setCancelOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const messages = useMessageSetup()
+  // Reminder sent from this window just now (before the calendar reloads)
+  const [reminderSentFor, setReminderSentFor] = useState<string | null>(null)
 
   async function run(action: () => Promise<void>) {
     setBusy(true)
@@ -116,7 +122,13 @@ export function BookingDetailsDialog({
                   </a>
                 </Row>
                 <Row label="Reminder">
-                  {!b.whatsapp_reminder ? "Off" : b.reminder_sent_at ? `Sent ${formatDay(b.reminder_sent_at)}` : "On · not sent yet"}
+                  {reminderSentFor === b.id
+                    ? "Sent just now"
+                    : b.reminder_sent_at
+                      ? `Sent ${formatDay(b.reminder_sent_at)}`
+                      : b.whatsapp_reminder
+                        ? "Not sent yet"
+                        : "Off"}
                 </Row>
                 {b.notes ? <Row label="Notes">{b.notes}</Row> : null}
                 <Row label={b.kind === "hotel" ? `Room · ${b.nights ?? 1} night${(b.nights ?? 1) > 1 ? "s" : ""}` : "Bath"}>
@@ -131,6 +143,36 @@ export function BookingDetailsDialog({
                   <span className="font-bold">{formatMoney(bookingTotal(b))}</span>
                 </Row>
               </dl>
+
+              {/* WhatsApp: opens the chat with the message ready; staff press Send */}
+              {b.status !== "cancelled" && messages ? (
+                <div className="flex flex-col gap-2">
+                  <p className="section-label">Send on WhatsApp</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["confirmation", "reminder", "ready"] as const).map((k) => (
+                      <WhatsAppSendButton
+                        key={k}
+                        phone={b.customer.phone_e164}
+                        text={fillTemplate(messages.templates[k], bookingValues(b, messages.shop))}
+                        className="px-2"
+                        onSent={
+                          k === "reminder"
+                            ? () =>
+                                markReminderSent(b.id)
+                                  .then(() => {
+                                    setReminderSentFor(b.id)
+                                    onChanged()
+                                  })
+                                  .catch(() => {})
+                            : undefined
+                        }
+                      >
+                        {k === "confirmation" ? "Confirmed" : k === "reminder" ? "Reminder" : "Ready"}
+                      </WhatsAppSendButton>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
 
               <FormError message={error} />
 

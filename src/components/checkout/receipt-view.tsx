@@ -51,7 +51,7 @@ export function ReceiptView({ invoice, note, footer, actions }: { invoice: Invoi
       </dl>
       {footer ? <p className="text-center text-[13px] text-muted-foreground">{footer}</p> : null}
       {note ? <p className="rounded-lg bg-muted px-3.5 py-2.5 text-center text-[13px] text-muted-foreground">{note}</p> : null}
-      <div className="flex flex-col gap-2 sm:flex-row">{actions}</div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">{actions}</div>
     </section>
   )
 }

@@ -11,7 +11,7 @@ A pet grooming app for iPad (landscape) for a small pet grooming shop in Malaysi
 2. **Pet Hotel** (overnight boarding, priced per night by room type)
 
 Staff use it at the counter to: take bookings, see which pet is in which hotel room, keep
-customer & pet records, take payment, and send **automatic WhatsApp reminders**.
+customer & pet records, take payment, and send **WhatsApp reminders** (prepared messages, sent by hand).
 
 - Users: one user is enough for now (the owner, Joey). The iPad signs in once with the shop account; after that the app
   opens straight to a 4-digit PIN pad (no "choose your name" step). The data model still allows more staff later.
@@ -29,7 +29,7 @@ customer & pet records, take payment, and send **automatic WhatsApp reminders**.
 | Icons | lucide-react (thin outline icons only) |
 | Database, auth | Supabase (Postgres, Row Level Security). No file storage needed — pets use avatars, not photos |
 | Scheduled jobs | Supabase Edge Functions + `pg_cron` |
-| WhatsApp | Meta WhatsApp Cloud API (called only from Edge Functions) |
+| WhatsApp | `wa.me` links with prepared messages (staff press Send; no paid API) |
 | Hosting | Vercel |
 | Install on iPad | PWA ("Add to Home Screen"), landscape, full screen |
 
@@ -110,7 +110,7 @@ One codebase for iPad and iPhone. Below 768px wide:
 - Pet Hotel: 3 stat cards, compact 7-day timeline (room code + bars with pet name only, today column + now line), then "Today's check-ins & outs" list.
 - New Booking: one scrolling page — pet card (allergy warning), Bath/Hotel segmented, room grid 4×2 (Free/Full/Booked), 2-week range calendar, check-in/out, add-on chips, colour tag, WhatsApp toggle, sticky **Confirm · RM total**.
 - Pet Profile: centred avatar, name, details, buttons WhatsApp · Checkout · Book, tags, owner's pets chips + Add pet, Owner card, Care notes, Visit history.
-- Checkout: size segmented control, category chips, add-on grid (2 columns), bill card, 4 payment buttons in one row, **Charge & send receipt**.
+- Checkout: size segmented control, category chips, add-on grid (2 columns), bill card, 4 payment buttons in one row, **Charge RM …**, then Send receipt on WhatsApp.
 
 ## 4. Screens
 
@@ -168,12 +168,12 @@ Design mockups exist for every screen below — follow their layout.
 ### 4.7 Checkout
 - Left: size toggle (Small / Medium / Large), category chips (Bath · Hotel · Add-ons · Products), item cards grid (tap to add, blue check when added).
 - Right: bill — customer, line items (remove ×), Subtotal, member discount, **Total**,
-  payment method 2×2: **Cash · Card · DuitNow QR · Touch 'n Go**, "Send receipt on WhatsApp" checkbox, big **Charge RM …** button.
+  payment method 2×2: **Cash · Card · DuitNow QR · Touch 'n Go**, big **Charge RM …** button; after payment the receipt has a **Send receipt on WhatsApp** button.
 - Phase 1: payment is recorded manually (staff confirm the customer paid). No payment gateway yet.
 
 ### 4.8 Settings (iPad Settings style)
 - Left menu in 3 grouped white cards, text + chevron only (**no coloured icons**):
-  Shop details · Opening hours | Services & Prices · Hotel rooms · Staff & PIN | WhatsApp reminders · Payment methods · Receipts · Data & backup.
+  Shop details · Opening hours | Services & Prices · Hotel rooms · Staff & PIN | WhatsApp messages · Payment methods · Receipts · Data & backup.
 - Services & Prices: Bath prices by size (Small 0–10 kg, Medium 10–25 kg, Large 25 kg+, Cat) with duration;
   Hotel price per night by room type; default check-in 15:00 / check-out 12:00; add-ons with prices. Save button.
 - Only the owner role can open Settings.
@@ -230,22 +230,24 @@ message_log(id, booking_id, to_phone, template, status['queued','sent','failed']
   info text, buttons **Keep booking** (grey) and **Cancel booking** (red `#D70015`).
 - On cancel: set `status = 'cancelled'`, save `cancelled_at`, `cancelled_by`, `cancel_reason`, `cancel_note`. **Never delete the row.**
 - The time slot / hotel room becomes free immediately (cancelled bookings are excluded from the overlap constraint).
-- No reminder is sent for cancelled bookings; if the toggle is on, send the cancellation template.
+- No reminder is sent for cancelled bookings; if the toggle is on, offer the prepared cancellation message on WhatsApp.
 - Cancelled bookings are hidden from the calendar and hotel timeline by default ("Show cancelled" filter), but stay in the pet's
   visit history with a grey "Cancelled" pill and the reason.
 - **Restore**: owner can restore a cancelled booking if the slot/room is still free.
 - Only bookings that are not yet checked out/paid can be cancelled. If a deposit was paid, show "Record refund" (manual, phase 1).
 - "No-show" is counted per customer and shown on the customer profile (e.g. "2 no-shows").
 
-## 7. WhatsApp reminders
+## 7. WhatsApp messages (sent by hand — free)
 
-- Use Meta WhatsApp Cloud API with **pre-approved utility templates** (booking confirmation, reminder the day before,
-  pet ready for pick-up, receipt, booking cancelled).
-- An Edge Function runs every hour via `pg_cron`: finds bookings for tomorrow with `whatsapp_reminder = true`
-  and `reminder_sent_at is null`, sends the template, writes to `message_log`, sets `reminder_sent_at`.
-- Default send time 10:00 the day before (configurable in Settings).
-- Store the WhatsApp token and phone number ID as Supabase secrets. Never call the API from the browser.
-- Failed sends show in Settings › WhatsApp reminders with a "Retry" button.
+The owner chose **not** to use the paid Meta WhatsApp Cloud API. Messages are sent by hand instead:
+- Settings › **WhatsApp messages** holds 5 editable templates (booking confirmed, reminder the day before,
+  pet ready for pick-up, receipt, booking cancelled) with blanks like `{owner}`, `{pet}`, `{when}`, `{total}`, `{items}`.
+  Saved in `settings` key `whatsapp_templates`; empty = use the built-in default text.
+- A "Send" button fills in the template and opens `https://wa.me/<number>?text=<message>`; staff press Send in WhatsApp.
+- Home shows **Reminders for tomorrow** (bookings with `whatsapp_reminder = true`). Sending one sets `reminder_sent_at`.
+- Booking details: buttons Confirmed · Reminder · Ready. Checkout receipt: **Send receipt on WhatsApp**.
+  Cancel: if "Tell the owner on WhatsApp" is on, show a "Send message on WhatsApp" button after cancelling.
+- No WhatsApp token or Edge Function is needed. (If the shop later wants automatic sending, revisit Meta Cloud API.)
 
 ## 8. Build order (finish and test each step before the next)
 
@@ -257,7 +259,7 @@ message_log(id, booking_id, to_phone, template, status['queued','sent','failed']
 6. Pet Hotel timeline (with now line).
 7. Checkout (manual payment record, receipt).
 8. Settings (services & prices, rooms, staff, opening hours).
-9. WhatsApp reminders (after Meta approves the business and templates).
+9. WhatsApp messages (manual: templates + wa.me links).
 10. Home dashboard stats.
 
 Later (do not build unless asked): reports, packages/points rules, payment gateway (HitPay / Fiuu etc.),
