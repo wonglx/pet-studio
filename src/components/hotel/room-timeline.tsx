@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 
 import { PetAvatar } from "@/components/pets/pet-avatar"
 import type { Booking, RoomRow } from "@/lib/bookings"
@@ -37,7 +37,7 @@ const DASHED_BORDER: Record<TagColor, string> = {
  * blocks with a 5px left border in the colour tag (pet avatar + name), today outlined,
  * a thin soft-orange now line under the bars. Empty days are blank; tap one to book it.
  * Swipe left/right to change week.
- * `compact` = phone: short room codes and bars with the pet name only.
+ * `compact` = phone: two weeks that scroll sideways (room codes stay put), narrow day columns.
  */
 export function RoomTimeline({
   rooms,
@@ -62,16 +62,33 @@ export function RoomTimeline({
   /** -1 = previous week, +1 = next week */
   onSwipe: (direction: -1 | 1) => void
 }) {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+  // Phone: 2 weeks side by side, scroll left/right. iPad: one week that fits.
+  const dayCount = compact ? 14 : 7
+  const colW = 52
+  const labelW = compact ? 52 : 112
+  const days = Array.from({ length: dayCount }, (_, i) => addDays(monday, i))
   const todayIndex = days.indexOf(today)
-  const now_ = nowPct(monday, now)
+  const now_ = nowPct(monday, now, dayCount)
   const rowH = compact ? 54 : 72
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const cols = { gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }
+
+  // Phone: start with today (or the first day shown) at the left edge
+  useEffect(() => {
+    const el = scroller.current
+    if (!compact || !el) return
+    el.scrollTo({ left: Math.max(todayIndex, 0) * colW - 4 })
+  }, [compact, monday, todayIndex])
 
   return (
     <div
-      className="overflow-hidden rounded-2xl border border-border bg-card p-2 select-none md:p-3"
-      onPointerDown={(e) => (swipeStart.current = { x: e.clientX, y: e.clientY })}
+      ref={scroller}
+      className={cn(
+        "rounded-2xl border border-border bg-card p-2 select-none md:p-3",
+        compact ? "overflow-x-auto overscroll-x-contain px-0 pr-2" : "overflow-hidden"
+      )}
+      onPointerDown={(e) => (swipeStart.current = compact ? null : { x: e.clientX, y: e.clientY })}
       onPointerUp={(e) => {
         const s = swipeStart.current
         swipeStart.current = null
@@ -80,10 +97,13 @@ export function RoomTimeline({
         if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(e.clientY - s.y)) onSwipe(dx < 0 ? 1 : -1)
       }}
     >
-      <div className="grid" style={{ gridTemplateColumns: `${compact ? 44 : 112}px 1fr` }}>
+      <div
+        className="grid"
+        style={{ gridTemplateColumns: `${labelW}px 1fr`, width: compact ? labelW + dayCount * colW : undefined }}
+      >
         {/* Header: day pills like the lash app's staff columns; today = accent pill */}
-        <div />
-        <div className="grid grid-cols-7 gap-1 pb-2 md:gap-1.5">
+        <div className={cn(compact && "sticky left-0 z-20 bg-card")} />
+        <div className="grid gap-1 pb-2 md:gap-1.5" style={cols}>
           {days.map((d, i) => {
             const { weekday, day } = dayLabel(d)
             const isToday = i === todayIndex
@@ -91,12 +111,16 @@ export function RoomTimeline({
               <div
                 key={d}
                 className={cn(
-                  "flex h-[34px] items-center justify-center gap-1 rounded-[10px] text-[13px] font-bold md:text-[14px]",
+                  "flex items-center justify-center gap-1 rounded-[10px] font-bold md:text-[14px]",
+                  compact ? "h-[40px] flex-col gap-0 text-[14px] leading-4" : "h-[34px] text-[13px]",
                   isToday ? "bg-primary text-primary-foreground" : "bg-background"
                 )}
               >
                 {compact ? (
-                  day
+                  <>
+                    <span className={cn("text-[10px] font-medium", !isToday && "text-muted-foreground")}>{weekday.slice(0, 2)}</span>
+                    {day}
+                  </>
                 ) : (
                   <>
                     <span className={cn("font-medium", !isToday && "text-muted-foreground")}>{weekday}</span>
@@ -108,8 +132,8 @@ export function RoomTimeline({
           })}
         </div>
 
-        {/* Room labels */}
-        <div>
+        {/* Room labels (stay in place while the days scroll on phones) */}
+        <div className={cn(compact && "sticky left-0 z-20 bg-card pl-2 shadow-[4px_0_6px_-4px_rgba(0,0,0,0.08)]")}>
           {rooms.map((r) => (
             <div key={r.id} className="flex flex-col justify-center border-t border-dashed border-border px-2 md:px-3" style={{ height: rowH }}>
               <span className="text-[15px] leading-5 font-bold">{r.code}</span>
@@ -118,9 +142,9 @@ export function RoomTimeline({
           ))}
         </div>
 
-        {/* Day columns + bars */}
-        <div className="relative">
-          <div className="pointer-events-none absolute inset-0 grid grid-cols-7">
+        {/* Day columns + bars (own layer, so the sticky room codes stay on top while scrolling) */}
+        <div className="relative isolate z-0">
+          <div className="pointer-events-none absolute inset-0 grid" style={cols}>
             {days.map((d, i) => (
               <div key={d} className={cn("border-l border-dashed border-line-soft first:border-l-0", i === todayIndex && "rounded-[10px] ring-1 ring-line-strong ring-inset")} />
             ))}
@@ -139,12 +163,12 @@ export function RoomTimeline({
           {rooms.map((r) => {
             const mine = stays
               .filter((s) => s.room_id === r.id)
-              .map((s) => ({ s, g: barGeometry(s, monday) }))
+              .map((s) => ({ s, g: barGeometry(s, monday, dayCount) }))
               .filter((x) => x.g)
             return (
               <div key={r.id} className="relative border-t border-dashed border-border" style={{ height: rowH }}>
                 {/* Empty days: blank, tap one to check a pet in from that day */}
-                <div className="absolute inset-0 grid grid-cols-7">
+                <div className="absolute inset-0 grid" style={cols}>
                   {days.map((d) => (
                     <button
                       key={d}

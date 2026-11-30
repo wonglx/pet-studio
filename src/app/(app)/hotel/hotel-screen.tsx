@@ -23,7 +23,8 @@ import { addDays, dayLabel, klDate, mondayOf, toIso } from "@/lib/time"
 function loadRange(monday: string, today: string): [string, string] {
   const thisMonday = mondayOf(today)
   const from = monday < thisMonday ? monday : thisMonday
-  const to = addDays(monday, 7) > addDays(today, 2) ? addDays(monday, 7) : addDays(today, 2)
+  // 14 days: the phone timeline shows two weeks
+  const to = addDays(monday, 14) > addDays(today, 2) ? addDays(monday, 14) : addDays(today, 2)
   return [from, to]
 }
 
@@ -89,6 +90,7 @@ export function HotelScreen() {
 
   const first = dayLabel(monday)
   const last = dayLabel(addDays(monday, 6))
+  const lastPhone = dayLabel(addDays(monday, 13))
   const timelineProps = {
     rooms: setup?.rooms ?? [],
     stays,
@@ -141,7 +143,13 @@ export function HotelScreen() {
             <ChevronLeft className="size-5" />
           </Button>
           <span className="min-w-[150px] text-center text-[15px] font-semibold">
-            {first.day} {first.month} – {last.day} {last.month}
+            {first.day} {first.month} –{" "}
+            <span className="md:hidden">
+              {lastPhone.day} {lastPhone.month}
+            </span>
+            <span className="max-md:hidden">
+              {last.day} {last.month}
+            </span>
           </span>
           <Button variant="ghost" size="icon" aria-label="Next week" onClick={() => setMonday(addDays(monday, 7))}>
             <ChevronRight className="size-5" />
