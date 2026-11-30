@@ -52,9 +52,9 @@ function itemsFor(setup: BookingSetup, size: CheckoutSize, category: Category): 
   if (category === "hotel") {
     const seen = new Set<string>()
     return setup.rooms
-      .filter((r) => r.room_type.code === size && !seen.has(r.room_type.code) && seen.add(r.room_type.code))
+      .filter((r) => r.room_type.code === size && !seen.has(r.room_type.id) && seen.add(r.room_type.id))
       .map((r) => ({
-        key: `room:${r.room_type.code}`,
+        key: `room:${r.room_type.id}`,
         name: r.room_type.label,
         note: "per night",
         price: Number(r.room_type.price_per_night),

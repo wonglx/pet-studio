@@ -47,6 +47,9 @@ export type Booking = {
   reminder_sent_at: string | null
   base_price: number
   nights: number | null
+  /** Bath bookings: which bath was chosen */
+  bath_service_id: string | null
+  bath: { id: string; name: string; duration_min: number | null } | null
   cancel_reason: CancelReason | null
   cancel_note: string | null
   cancelled_at: string | null
@@ -80,7 +83,7 @@ export type RoomRow = {
   id: string
   code: string
   sort_order: number
-  room_type: { code: PetSize; label: string; price_per_night: number }
+  room_type: { id: string; code: PetSize; label: string; price_per_night: number }
 }
 
 export type OpeningHours = Record<DayKey, { open: string; close: string; closed?: boolean }>
@@ -115,7 +118,8 @@ export type PickPet = {
 
 const BOOKING_SELECT =
   "id, kind, status, start_at, end_at, staff_id, room_id, tag_color, notes, whatsapp_reminder, reminder_sent_at, " +
-  "base_price, nights, cancel_reason, cancel_note, cancelled_at, " +
+  "base_price, nights, bath_service_id, cancel_reason, cancel_note, cancelled_at, " +
+  "bath:bath_service_id(id, name, duration_min), " +
   "pet:pet_id(id, name, breed, species, size, allergies, behaviour_notes, avatar_icon, avatar_color), " +
   "customer:customer_id(id, name, phone_e164, member_level), " +
   "staff:staff_id(name), room:room_id(code), " +
@@ -163,7 +167,7 @@ export async function getBookingSetup(): Promise<BookingSetup> {
     supabase.from("services").select("id, kind, name, size, price, duration_min").eq("active", true).order("price"),
     supabase
       .from("rooms")
-      .select("id, code, sort_order, room_type:room_type_id(code, label, price_per_night)")
+      .select("id, code, sort_order, room_type:room_type_id(id, code, label, price_per_night)")
       .eq("active", true)
       .order("sort_order"),
     supabase.from("settings").select("key, value").in("key", ["hotel_times", "opening_hours"]),
@@ -221,6 +225,8 @@ export type BookingInput = {
   tag_color: TagColor
   notes: string
   whatsapp_reminder: boolean
+  /** Bath only: which bath (null = cheapest one for the pet's size) */
+  bath_service_id: string | null
 }
 
 function rpcArgs(input: BookingInput) {
@@ -236,6 +242,7 @@ function rpcArgs(input: BookingInput) {
     p_tag_color: input.tag_color,
     p_notes: input.notes,
     p_whatsapp_reminder: input.whatsapp_reminder,
+    p_bath_service_id: input.kind === "bath" ? input.bath_service_id : null,
   }
 }
 
@@ -284,8 +291,9 @@ export function bookingErrorMessage(error: { code?: string; message?: string }):
 // ---------------------------------------------------------------------------
 // Prices (shown on screen; the database works out the same numbers when saving)
 
-export function bathService(services: ServiceRow[], size: PetSize) {
-  return services.find((s) => s.kind === "bath" && s.size === size) ?? null
+/** The baths offered for a pet size (cheapest first). */
+export function bathsFor(services: ServiceRow[], size: PetSize) {
+  return services.filter((s) => s.kind === "bath" && s.size === size).sort((a, b) => Number(a.price) - Number(b.price))
 }
 
 /** "Confirmed · Reminder sent", "In progress", ... */

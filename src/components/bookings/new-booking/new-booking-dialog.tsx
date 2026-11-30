@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
-  bathService,
+  bathsFor,
   bookingErrorMessage,
   createBooking,
   listPickPets,
@@ -101,6 +101,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
   const [roomId, setRoomId] = useState<string | null>(editing?.room_id ?? initialRoomId ?? null)
   const [bathDate, setBathDate] = useState(startDate)
   const [bathTime, setBathTime] = useState<string | null>(editing?.kind === "bath" ? klTime(editing.start_at) : null)
+  const [bathPick, setBathPick] = useState<string | null>(editing?.bath_service_id ?? null)
   const [inDate, setInDate] = useState(startDate)
   const [outDate, setOutDate] = useState(editing?.kind === "hotel" ? klDate(editing.end_at) : addDays(startDate, 1))
   const [inTime, setInTime] = useState(editing?.kind === "hotel" ? klTime(editing.start_at) : setup.hotelTimes.check_in)
@@ -149,7 +150,17 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
   const shownTag: TagColor = tagColor ?? pet?.tag_color ?? pet?.avatar_color ?? "sky"
 
   // ---- Bath ------------------------------------------------------------------
-  const bath = pet ? bathService(setup.services, pet.size) : null
+  const baths = useMemo(() => {
+    if (!pet) return []
+    const list = bathsFor(setup.services, pet.size)
+    // Editing a booking whose bath is now switched off: keep it as a choice
+    const old = editing?.bath
+    if (old && editing?.pet.id === pet.id && !list.some((b) => b.id === old.id)) {
+      list.push({ id: old.id, kind: "bath", name: old.name, size: pet.size, price: Number(editing.base_price), duration_min: old.duration_min })
+    }
+    return list
+  }, [pet, setup.services, editing])
+  const bath = baths.find((b) => b.id === bathPick) ?? baths[0] ?? null
   const duration = bath?.duration_min ?? 60
   const hours = setup.openingHours[dayKey(bathDate)]
   const slots = hours.closed ? [] : timeSlots(hours.open, hours.close, duration)
@@ -185,6 +196,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
   // ---- Checks before saving ----------------------------------------------------
   let problem: string | null = null
   if (!pet) problem = "Choose a pet."
+  else if (kind === "bath" && !bath) problem = `There is no bath price for ${SIZE_LABEL[pet.size].toLowerCase()} pets. Add one in Settings › Services & Prices.`
   else if (kind === "bath" && !bathTime) problem = "Choose a start time."
   else if (kind === "hotel" && !room) problem = "Choose a room."
   else if (kind === "hotel" && hotelEnd <= hotelStart) problem = "Check-out must be after check-in."
@@ -207,6 +219,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
       tag_color: shownTag,
       notes,
       whatsapp_reminder: whatsapp,
+      bath_service_id: kind === "bath" ? (bath?.id ?? null) : null,
     }
     setBusy(true)
     setError(null)
@@ -275,6 +288,38 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
             />
           </div>
 
+          {kind === "bath" && baths.length > 1 ? (
+            <div>
+              <StepTitle n="③">Which bath</StepTitle>
+              <div role="radiogroup" aria-label="Which bath" className="grid grid-cols-2 gap-2">
+                {baths.map((b) => {
+                  const on = b.id === bath?.id
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => {
+                        setBathPick(b.id)
+                        setBathTime(null)
+                      }}
+                      className={cn(
+                        "flex min-h-[54px] flex-col items-start justify-center rounded-lg border-2 px-3 py-1.5 text-left",
+                        on ? "border-primary bg-accent" : "border-border bg-card"
+                      )}
+                    >
+                      <span className="text-[14px] font-semibold leading-5">{b.name}</span>
+                      <span className="text-[12px] text-muted-foreground">
+                        {formatMoney(b.price)} · {b.duration_min ?? 60} min
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
+
           {kind === "hotel" ? (
             <div>
               <StepTitle n="③">Room</StepTitle>
@@ -320,7 +365,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
           ) : null}
 
           <div>
-            <StepTitle n={kind === "hotel" ? "④" : "③"}>{kind === "hotel" ? "Dates" : "Date & time"}</StepTitle>
+            <StepTitle n={kind === "hotel" || baths.length > 1 ? "④" : "③"}>{kind === "hotel" ? "Dates" : "Date & time"}</StepTitle>
             {kind === "hotel" ? (
               <div className="flex flex-col gap-3">
                 <MiniCalendar
@@ -370,7 +415,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
                   }}
                 />
                 <p className="text-[13px] text-muted-foreground">
-                  {pet ? `${SIZE_LABEL[pet.size]} bath takes ${duration} min.` : "Choose a pet to see how long the bath takes."}
+                  {pet ? (bath ? `${bath.name} takes ${duration} min.` : `No bath price for ${SIZE_LABEL[pet.size].toLowerCase()} pets yet.`) : "Choose a pet to see how long the bath takes."}
                 </p>
                 {slots.length === 0 ? (
                   <p className="text-[14px] text-muted-foreground">The shop is closed on this day.</p>
@@ -499,7 +544,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
           ) : null}
 
           <dl className="rounded-xl border border-border bg-card text-[14px]">
-            <SumRow label="Service">{kind === "bath" ? `Bath${pet ? ` · ${SIZE_LABEL[pet.size]}` : ""}` : "Hotel"}</SumRow>
+            <SumRow label="Service">{kind === "bath" ? (bath?.name ?? `Bath${pet ? ` · ${SIZE_LABEL[pet.size]}` : ""}`) : "Hotel"}</SumRow>
             {kind === "hotel" ? (
               <>
                 <SumRow label="Room">{room ? `${room.code} · ${room.room_type.label}` : "—"}</SumRow>

@@ -176,6 +176,10 @@ Design mockups exist for every screen below — follow their layout.
   Shop details · Opening hours | Services & Prices · Hotel rooms · Staff & PIN | WhatsApp messages · Payment methods · Receipts · Data & backup.
 - Services & Prices: Bath prices by size (Small 0–10 kg, Medium 10–25 kg, Large 25 kg+, Cat) with duration;
   Hotel price per night by room type; default check-in 15:00 / check-out 12:00; add-ons with prices. Save button.
+  - Baths and Hotel room types can be **added, renamed, edited and switched on/off** (added on request).
+    Several baths per size are allowed (e.g. "Bath + Haircut"); New Booking then asks "Which bath" and the booking
+    stores `bath_service_id`. A room type has a name, "for" size (`code`) and price; it can only be switched off when no
+    active room uses it. Old bookings keep their saved price.
 - Only the owner role can open Settings.
 
 ### 4.9 Stock (products the shop sells) — added on request

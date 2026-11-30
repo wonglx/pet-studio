@@ -49,13 +49,13 @@ const checkoutSize = (size: PetSize): CheckoutSize => (size === "cat" ? "other" 
 function linesFromBooking(b: Booking, setup: BookingSetup): BillLine[] {
   const lines: BillLine[] = []
   if (b.kind === "bath") {
-    const svc = setup.services.find((s) => s.kind === "bath" && s.size === b.pet.size)
+    const svc = b.bath ?? setup.services.find((s) => s.kind === "bath" && s.size === b.pet.size)
     lines.push({ key: svc ? `svc:${svc.id}` : "booking:base", description: svc?.name ?? "Bath", qty: 1, unit_price: Number(b.base_price), kind: "service", service_id: svc?.id ?? null })
   } else {
     const nights = b.nights ?? 1
     const room = setup.rooms.find((r) => r.code === b.room?.code)
     lines.push({
-      key: room ? `room:${room.room_type.code}` : "booking:base",
+      key: room ? `room:${room.room_type.id}` : "booking:base",
       description: `Hotel · ${b.room?.code ?? ""}${room ? ` · ${room.room_type.label}` : ""} (per night)`,
       qty: nights,
       unit_price: Math.round((Number(b.base_price) / nights) * 100) / 100,

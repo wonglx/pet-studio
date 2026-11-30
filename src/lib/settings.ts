@@ -45,25 +45,39 @@ export async function updateService(id: string, patch: Partial<Omit<ServiceFull,
   if (error) throw error
 }
 
-export async function addService(row: { kind: "addon" | "product" | "other"; name: string; price: number }): Promise<void> {
+export async function addService(row: {
+  kind: "bath" | "addon" | "product" | "other"
+  name: string
+  price: number
+  /** Bath only */
+  size?: PetSize
+  duration_min?: number
+}): Promise<void> {
   const { error } = await getSupabase().from("services").insert(row)
   if (error) throw error
 }
 
 // ---- Rooms --------------------------------------------------------------------
 
-export type RoomType = { id: string; code: PetSize; label: string; price_per_night: number }
+export type RoomType = { id: string; code: PetSize; label: string; price_per_night: number; active: boolean }
 export type RoomFull = { id: string; code: string; active: boolean; sort_order: number; room_type_id: string }
 
 export async function listRoomTypes(): Promise<RoomType[]> {
-  const { data, error } = await getSupabase().from("room_types").select("id, code, label, price_per_night")
+  const { data, error } = await getSupabase().from("room_types").select("id, code, label, price_per_night, active")
   if (error) throw error
   const order: PetSize[] = ["small", "medium", "large", "cat"]
-  return ((data ?? []) as RoomType[]).sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code))
+  return ((data ?? []) as RoomType[]).sort(
+    (a, b) => order.indexOf(a.code) - order.indexOf(b.code) || Number(a.price_per_night) - Number(b.price_per_night) || a.label.localeCompare(b.label)
+  )
 }
 
-export async function updateRoomType(id: string, price_per_night: number): Promise<void> {
-  const { error } = await getSupabase().from("room_types").update({ price_per_night }).eq("id", id)
+export async function updateRoomType(id: string, patch: Partial<Pick<RoomType, "code" | "label" | "price_per_night" | "active">>): Promise<void> {
+  const { error } = await getSupabase().from("room_types").update(patch).eq("id", id)
+  if (error) throw error
+}
+
+export async function addRoomType(row: { code: PetSize; label: string; price_per_night: number }): Promise<void> {
+  const { error } = await getSupabase().from("room_types").insert(row)
   if (error) throw error
 }
 

@@ -104,7 +104,7 @@ export function BookingDetailsDialog({
               ) : null}
 
               <dl className="rounded-xl border border-border text-[14px]">
-                <Row label="Service">{serviceLabel(b)}</Row>
+                <Row label="Service">{b.kind === "bath" && b.bath ? b.bath.name : serviceLabel(b)}</Row>
                 {b.kind === "hotel" ? (
                   <>
                     <Row label="Check-in">{`${formatDay(b.start_at)}, ${formatTime(b.start_at)}`}</Row>

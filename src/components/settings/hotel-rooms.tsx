@@ -12,7 +12,7 @@ import { addRoom, listAllRooms, listRoomTypes, updateRoom, type RoomFull, type R
 function TypeSelect({ types, value, onChange, label }: { types: RoomType[]; value: string; onChange: (v: string) => void; label: string }) {
   return (
     <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-11 rounded-lg border border-input bg-card px-3 text-base">
-      {types.map((t) => (
+      {types.filter((t) => t.active || t.id === value).map((t) => (
         <option key={t.id} value={t.id}>
           {t.label}
         </option>
@@ -40,7 +40,7 @@ export function HotelRoomsSection() {
       setRooms(r)
       setTypes(t)
       setEdits(Object.fromEntries(r.map((x) => [x.id, x])))
-      setNewType((cur) => cur || t[0]?.id || "")
+      setNewType((cur) => cur || t.find((x) => x.active)?.id || "")
     })
     return () => {
       cancelled = true
