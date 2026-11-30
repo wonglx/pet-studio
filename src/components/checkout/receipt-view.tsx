@@ -1,9 +1,9 @@
 import { CheckCircle2 } from "lucide-react"
 
 import { ShopLogo } from "@/components/layout/shop-logo"
-import { PAYMENT_LABEL, type Invoice } from "@/lib/checkout"
+import { PAYMENT_LABEL, invoiceCustomerName, type Invoice } from "@/lib/checkout"
 import { formatDay, formatMoney, formatTime } from "@/lib/format"
-import { formatPhone } from "@/lib/phone"
+import { phoneText } from "@/lib/phone"
 import { refundStatus, refundedTotal } from "@/lib/refunds"
 
 /** The receipt shown after a payment (or for a booking that is already paid). */
@@ -38,7 +38,7 @@ export function ReceiptView({
           </p>
         ) : null}
         <p className="text-[13px] text-muted-foreground">
-          {formatDay(invoice.paid_at)}, {formatTime(invoice.paid_at)} · {invoice.customer.name} · {formatPhone(invoice.customer.phone_e164)}
+          {formatDay(invoice.paid_at)}, {formatTime(invoice.paid_at)} · {[invoiceCustomerName(invoice), phoneText(invoice.customer.phone_e164)].filter(Boolean).join(" · ")}
         </p>
       </div>
       <ul className="flex flex-col border-t border-dashed border-border pt-3 text-[14px]">

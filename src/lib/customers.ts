@@ -53,6 +53,8 @@ export async function listCustomers(): Promise<CustomerListItem[]> {
   const { data, error } = await getSupabase()
     .from("customers")
     .select("id, name, phone_e164, member_level, points, notes, created_at, pets(id, name, species, breed, avatar_icon, avatar_color)")
+    // The shared "Walk-in" customer (Checkout) is not a real customer
+    .eq("is_walkin", false)
     .order("name")
     .limit(2000)
   if (error) throw error

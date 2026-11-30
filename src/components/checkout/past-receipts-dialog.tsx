@@ -6,7 +6,7 @@ import { useEffect, useState } from "react"
 import { FormError } from "@/components/common/field"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { PAYMENT_LABEL, listRecentInvoices, type InvoiceSummary } from "@/lib/checkout"
+import { PAYMENT_LABEL, invoiceCustomerName, listRecentInvoices, type InvoiceSummary } from "@/lib/checkout"
 import { formatDay, formatMoney, formatTime } from "@/lib/format"
 import { formatPhone } from "@/lib/phone"
 import { refundStatus } from "@/lib/refunds"
@@ -82,7 +82,7 @@ function ReceiptList({ onOpen }: { onOpen: (invoiceId: string) => void }) {
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 text-[14px] font-semibold">
                       <span className="tabular-nums">{r.invoice_no}</span>
-                      <span className="truncate">{r.customer.name}</span>
+                      <span className="truncate">{invoiceCustomerName(r)}</span>
                       {status !== "none" ? (
                         <span className="shrink-0 rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn">
                           {status === "full" ? "Refunded" : "Partly refunded"}
@@ -90,7 +90,7 @@ function ReceiptList({ onOpen }: { onOpen: (invoiceId: string) => void }) {
                       ) : null}
                     </p>
                     <p className="text-[12px] text-muted-foreground">
-                      {formatDay(r.paid_at)}, {formatTime(r.paid_at)} · {PAYMENT_LABEL[r.payment_method]} · {formatPhone(r.customer.phone_e164)}
+                      {formatDay(r.paid_at)}, {formatTime(r.paid_at)} · {PAYMENT_LABEL[r.payment_method]}{r.customer.phone_e164 ? ` · ${formatPhone(r.customer.phone_e164)}` : ""}
                     </p>
                   </div>
                   <span className="shrink-0 text-[14px] font-semibold tabular-nums">{formatMoney(r.total)}</span>
