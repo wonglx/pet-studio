@@ -197,6 +197,10 @@ Design mockups exist for every screen below — follow their layout.
   (default) or A4, saved as `paper` in settings key `receipt`) and
   **Share** (the share sheet with the receipt as a PNG picture: WhatsApp, AirDrop, Save Image; computers download it).
   Both use `receiptData()` in `src/lib/receipt.ts`, so they match the screen (walk-ins, discounts, refunds).
+- **Receipt layout** (added on request, same as the lash app's receipt): logo in a soft circle, shop name, registration
+  no. (Settings › Shop details › Registration no., e.g. SSM) and WhatsApp number, green **Paid** pill (+ "Partly refunded"),
+  then dashed sections: Receipt no. · Date · Customer · Pet · Served by | items | Subtotal, discounts, big **Total**, Paid by |
+  refunds | "Thank you for visiting!" (or the Receipts footer). Buttons sit under the card. Credit notes use the same layout.
 
 ### 4.8 Settings (iPad Settings style)
 - Left menu in 3 grouped white cards, text + chevron only (**no coloured icons**):

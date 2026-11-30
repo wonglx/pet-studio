@@ -6,13 +6,17 @@ import { formatDay, formatLongDate, formatMoney, formatTime } from "@/lib/format
 import { phoneText } from "@/lib/phone"
 import { refundStatus, refundedTotal } from "@/lib/refunds"
 
-export type ReceiptShop = { name: string; phone: string; address: string }
+export type ReceiptShop = { name: string; phone: string; address: string; registration: string }
 
 export type ReceiptData = {
   number: string
   /** "Sat 28 Nov 2026, 15:00" */
   when: string
   customer: string
+  /** Pet name, or "" */
+  pet: string
+  /** Staff who took the payment, or "" */
+  servedBy: string
   paidBy: string
   /** "Refunded" / "Partly refunded" / null */
   refundBadge: string | null
@@ -35,6 +39,8 @@ export function receiptData(inv: Invoice): ReceiptData {
     number: inv.invoice_no,
     when: `${formatDay(inv.paid_at)} ${formatLongDate(inv.paid_at).slice(-4)}, ${formatTime(inv.paid_at)}`,
     customer: [invoiceCustomerName(inv), phoneText(inv.customer.phone_e164)].filter(Boolean).join(" · "),
+    pet: inv.booking?.pet?.name ?? "",
+    servedBy: inv.staff?.name ?? "",
     paidBy: PAYMENT_LABEL[inv.payment_method],
     refundBadge: status === "full" ? "Refunded" : status === "partly" ? "Partly refunded" : null,
     lines: inv.invoice_lines.map((l, i) => ({

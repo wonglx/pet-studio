@@ -30,13 +30,14 @@ export function ReceiptPrintCopy({ data, shop, footer, paper = "80" }: { data: R
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={56} height={56} className="mb-1.5 rounded-full" />
           <p className="print-big font-bold">{shop.name}</p>
+          {shop.registration ? <p>{shop.registration}</p> : null}
           {shop.address ? <p className="whitespace-pre-line">{shop.address}</p> : null}
           {shop.phone ? <p>Tel / WhatsApp {shop.phone}</p> : null}
         </div>
         <hr />
         <div className="flex flex-col gap-0.5">
           <div className={row}>
-            <span>Invoice</span>
+            <span>Receipt no.</span>
             <span className="font-bold">{data.number}</span>
           </div>
           <div className={row}>
@@ -47,6 +48,18 @@ export function ReceiptPrintCopy({ data, shop, footer, paper = "80" }: { data: R
             <span>Customer</span>
             <span className="text-right">{data.customer}</span>
           </div>
+          {data.pet ? (
+            <div className={row}>
+              <span>Pet</span>
+              <span className="text-right">{data.pet}</span>
+            </div>
+          ) : null}
+          {data.servedBy ? (
+            <div className={row}>
+              <span>Served by</span>
+              <span className="text-right">{data.servedBy}</span>
+            </div>
+          ) : null}
         </div>
         <hr />
         <ul className="flex flex-col gap-1">
@@ -68,7 +81,7 @@ export function ReceiptPrintCopy({ data, shop, footer, paper = "80" }: { data: R
             </div>
           ))}
           <div className={`${row} pt-1 print-big font-bold`}>
-            <span>Total paid</span>
+            <span>Total</span>
             <span>{data.total}</span>
           </div>
           <div className={row}>
@@ -93,7 +106,7 @@ export function ReceiptPrintCopy({ data, shop, footer, paper = "80" }: { data: R
           </>
         ) : null}
         <hr />
-        <p className="text-center">{footer || "Thank you! See you again soon."}</p>
+        <p className="text-center">{footer || "Thank you for visiting!"}</p>
       </div>
     </div>,
     document.body

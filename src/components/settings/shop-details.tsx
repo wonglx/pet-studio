@@ -6,6 +6,7 @@ import { SaveBar, SettingsCard, SettingsRow, useSave } from "@/components/settin
 import { Input } from "@/components/ui/input"
 import { formatPhone, toE164 } from "@/lib/phone"
 import { getSetting, saveSetting, type ShopDetails } from "@/lib/settings"
+import { loadReceiptShop } from "@/components/checkout/use-receipt-shop"
 
 const DEFAULT: ShopDetails = { name: "Joey's Pet Studio", tagline: "Pet Boarding · Bath", phone_e164: "", address: "" }
 
@@ -39,13 +40,25 @@ export function ShopDetailsSection() {
         <SettingsRow label="Address">
           <Input aria-label="Address" className="w-72" value={shop.address} onChange={set("address")} />
         </SettingsRow>
+        <SettingsRow label="Registration no.">
+          <Input
+            aria-label="Registration no."
+            className="w-72"
+            value={shop.registration ?? ""}
+            onChange={set("registration")}
+            placeholder="SSM 202601234567 (001234567-X)"
+          />
+        </SettingsRow>
       </SettingsCard>
       <SaveBar
         {...save}
         onSave={() => {
           const e164 = phone.trim() ? toE164(phone) : ""
           if (e164 === null) return save.setError("Enter the phone like 03-1234 5678 or 012-345 6789.")
-          save.run(() => saveSetting("shop", { ...shop, name: shop.name.trim(), phone_e164: e164 }))
+          save.run(async () => {
+            await saveSetting("shop", { ...shop, name: shop.name.trim(), phone_e164: e164, registration: shop.registration?.trim() ?? "" })
+            await loadReceiptShop(true)
+          })
         }}
         disabled={!shop.name.trim()}
       />

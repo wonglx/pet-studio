@@ -119,6 +119,7 @@ export async function receiptImage(data: ReceiptData, shop: ReceiptShop, footer?
       y += s + 10
     }
     center(shop.name, 19, INK, 700, 6)
+    if (shop.registration) center(shop.registration, 12, MUTED, 400, 4)
     if (shop.address) center(shop.address, 12, MUTED, 400, 4)
     if (shop.phone) center(`WhatsApp ${shop.phone}`, 12, MUTED, 400, 4)
     y += 6
@@ -126,9 +127,11 @@ export async function receiptImage(data: ReceiptData, shop: ReceiptShop, footer?
     if (data.refundBadge) center(data.refundBadge, 13, "#7A5200", 600, 4)
 
     dashed()
-    pair("Invoice", data.number, 13, MUTED, 400)
+    pair("Receipt no.", data.number, 13, MUTED, 400)
     pair("Date", data.when, 13)
     pair("Customer", data.customer, 13)
+    if (data.pet) pair("Pet", data.pet, 13)
+    if (data.servedBy) pair("Served by", data.servedBy, 13)
 
     dashed()
     for (const l of data.lines) pair(`${l.no}. ${l.text}`, l.amount, 14, INK)
@@ -136,7 +139,8 @@ export async function receiptImage(data: ReceiptData, shop: ReceiptShop, footer?
     dashed()
     for (const s of data.sums) pair(s.label, s.amount, 14)
     y += 4
-    pair("Total paid", data.total, 20, INK, 700)
+    pair("Total", data.total, 20, INK, 700)
+    pair("Paid by", data.paidBy, 13)
 
     if (data.refunds.length) {
       dashed()
@@ -145,7 +149,7 @@ export async function receiptImage(data: ReceiptData, shop: ReceiptShop, footer?
     }
 
     dashed()
-    center(footer || "Thank you! See you again soon.", 13, MUTED, 400, 4)
+    center(footer || "Thank you for visiting!", 13, MUTED, 400, 4)
     return y + PAD - 4
   }
 
