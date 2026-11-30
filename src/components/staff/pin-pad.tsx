@@ -90,7 +90,7 @@ export function PinPad({ onComplete, disabled = false }: PinPadProps) {
                 "flex size-[76px] items-center justify-center rounded-full text-[30px] font-normal select-none disabled:opacity-50",
                 key === "del"
                   ? "text-muted-foreground"
-                  : "pin-key border border-border bg-card shadow-[0_2px_10px_rgba(191,63,116,0.08)]"
+                  : "pin-key border border-border bg-card shadow-[0_2px_10px_rgba(70,50,30,0.08)]"
               )}
             >
               {key === "del" ? <Delete className="size-7" strokeWidth={1.5} /> : key}

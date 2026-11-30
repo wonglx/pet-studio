@@ -42,27 +42,27 @@ Rules:
 
 ## 3. Design system (match exactly)
 
-Style: **candy** (the owner chose it): sweet, soft and comfortable. White cards on a soft butter-yellow
-background, soft macaron pastels (pink, lavender, peach, mint, lemon, sky), **one berry-pink accent**,
+Style: **candy** (the owner chose it): sweet, soft and comfortable. Off-white cards with a soft shadow on a warm **recycled-paper background** (faint grain and speckles,
+drawn with an inline SVG in `globals.css`, no image file), dark brown text, soft macaron pastels (pink, lavender, peach, mint, lemon, sky), **one berry-pink accent**,
 fine 1px hairline borders, lots of white space, no gradients, no heavy shadows. Stat cards on Home and Pet Hotel
 are pastel-filled (pink, lavender, peach, mint; `StatCard fillClass`). A few small paw prints are welcome as
 decoration (🐾 after the Home greeting, a light `PawPrint` icon in empty states and empty room tiles); no other emoji.
 
 Interaction (same as the lash app): anything tappable turns soft pink (`accent-soft`) on hover and while
 pressed, and things with a full outline also get a berry edge (rules in `globals.css`, add `keep-bg` to opt out).
-Filled berry buttons darken to `#A3305F` and have a soft pink shadow. Colour-tag blocks get a berry ring instead.
+Filled berry buttons darken to `#9C2D5B` and have a soft pink shadow. Colour-tag blocks get a berry ring instead.
 PIN keys are round (76px), fill berry pink while pressed; dots pop in and shake red on a wrong PIN.
 
 ### Colours
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#FFF9E5` | Page background (light butter yellow) |
-| `card` | `#FFFFFF` | Cards, sidebar |
-| `border` | `#F3E8C6` | Card borders, dividers, always 1px (`#FBF4DF` for inner row lines) |
-| `line-strong` | `#EAD9A6` | Dashed "add"/"empty" borders, chevrons, empty PIN dots, paw prints |
-| `text` | `#3A2E3F` | Main text |
-| `muted` | `#74657B` | Secondary text, labels |
-| `accent` | `#BF3F74` | Primary buttons, selected states, links, "now" line (hover `#A3305F`) |
+| `bg` | `#F2EEE7` | Page background (recycled paper; grain via `--paper-grain`) |
+| `card` | `#FBFAF7` | Cards, sidebar (rounded cards get a soft shadow `0 2px 12px rgba(70,50,30,.06)`) |
+| `border` | `#E8E2D8` | Card borders, dividers, always 1px (`#F1EDE6` for inner row lines) |
+| `line-strong` | `#D9D1C4` | Dashed "add"/"empty" borders, chevrons, empty PIN dots, paw prints |
+| `text` | `#3A2F2A` | Main text (dark brown) |
+| `muted` | `#736659` | Secondary text, labels |
+| `accent` | `#B83A6E` | Primary buttons, selected states, links, "now" line (hover `#9C2D5B`) |
 | `accent-soft` | `#FDE6EF` | Selected nav item, selected chips, hover/press background (text on it `#A3375F`) |
 | `today-col` | `#FFF0F5` | Today column on timelines |
 | `success` | `#5ECFA5` | Switches, "free" dots (green text: `#2A7152`) |
@@ -80,7 +80,7 @@ PIN keys are round (76px), fill berry pink while pressed; dots pop in and shake 
 | lavender | `#EDE5FF` | `#A98BF5` |
 | grey | `#F2EEF4` | `#B9B0C0` (also used for checked-out stays) |
 
-Text on any tag fill is always `text` (`#3A2E3F`). Keep contrast ≥ 4.5:1.
+Text on any tag fill is always `text` (`#3A2F2A`). Keep contrast ≥ 4.5:1.
 
 ### Type
 - Font: **Inter** (Google Fonts), fallback `system-ui`. Add `Noto Sans SC` as fallback for Chinese names.
