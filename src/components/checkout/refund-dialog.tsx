@@ -163,7 +163,7 @@ function RefundForm({ invoice, onRefunded, onClose }: { invoice: Invoice; onRefu
             Refund everything
           </Button>
           {Number(invoice.discount) > 0 ? (
-            <p className="text-[12px] text-muted-foreground">The member discount is taken off, so the customer gets back what they paid.</p>
+            <p className="text-[12px] text-muted-foreground">The discount is taken off, so the customer gets back what they paid.</p>
           ) : null}
         </div>
       ) : (

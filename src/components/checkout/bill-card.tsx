@@ -1,12 +1,22 @@
 "use client"
 
-import { AlertTriangle, Banknote, CreditCard, Minus, Plus, QrCode, Wallet, X } from "lucide-react"
+import { AlertTriangle, Banknote, CreditCard, Minus, Plus, QrCode, Tag, Wallet, X } from "lucide-react"
+import { useState } from "react"
 
 import { FormError } from "@/components/common/field"
 import { TagPill } from "@/components/common/tag-pill"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { MEMBER_LABEL, type MemberLevel } from "@/lib/customers"
-import { PAYMENT_LABEL, billTotals, lineAmount, type BillLine, type PaymentMethod } from "@/lib/checkout"
+import {
+  PAYMENT_LABEL,
+  billTotals,
+  extraDiscountLabel,
+  lineAmount,
+  type BillLine,
+  type ExtraDiscount,
+  type PaymentMethod,
+} from "@/lib/checkout"
 import { formatMoney } from "@/lib/format"
 import { phoneText } from "@/lib/phone"
 import { cn } from "@/lib/utils"
@@ -35,6 +45,8 @@ export function BillCard({
   onQty,
   onRemove,
   discountPercent,
+  extra,
+  onExtra,
   method,
   onMethod,
   onCharge,
@@ -49,6 +61,9 @@ export function BillCard({
   onQty: (key: string, qty: number) => void
   onRemove: (key: string) => void
   discountPercent: number
+  /** Discount given at the counter */
+  extra: ExtraDiscount | null
+  onExtra: (d: ExtraDiscount | null) => void
   method: PaymentMethod | null
   onMethod: (m: PaymentMethod) => void
   onCharge: () => void
@@ -60,7 +75,8 @@ export function BillCard({
   maxQty?: (line: BillLine) => number | undefined
 }) {
   const methods = (Object.keys(PAYMENT_LABEL) as PaymentMethod[]).filter((m) => !enabledMethods || enabledMethods[m])
-  const { subtotal, discount, total } = billTotals(lines, discountPercent)
+  const { subtotal, discount, extra: extraOff, total } = billTotals(lines, discountPercent, extra)
+  const [picking, setPicking] = useState(false)
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
       <div className="flex items-start justify-between gap-3">
@@ -154,6 +170,46 @@ export function BillCard({
           </dt>
           <dd className="tabular-nums">{discount ? `– ${formatMoney(discount)}` : formatMoney(0)}</dd>
         </div>
+        {extra ? (
+          <div className="flex items-center justify-between">
+            <dt className="flex items-center gap-1 text-muted-foreground">
+              Discount ({extraDiscountLabel(extra)})
+              <button
+                type="button"
+                aria-label="Remove discount"
+                onClick={() => onExtra(null)}
+                className="-my-2 flex size-8 items-center justify-center rounded-full text-muted-foreground"
+              >
+                <X className="size-3.5" />
+              </button>
+            </dt>
+            <dd className="tabular-nums">– {formatMoney(extraOff)}</dd>
+          </div>
+        ) : !picking ? (
+          <div className="flex items-center justify-between">
+            <dt className="text-muted-foreground">Discount</dt>
+            <dd>
+              <button
+                type="button"
+                disabled={lines.length === 0}
+                onClick={() => setPicking(true)}
+                className="-my-2 -mr-2 flex h-9 items-center gap-1.5 rounded-lg px-2 text-[14px] font-semibold text-primary disabled:opacity-40"
+              >
+                <Tag className="size-3.5" /> Add discount
+              </button>
+            </dd>
+          </div>
+        ) : null}
+        {picking && !extra ? (
+          <DiscountPicker
+            onPick={(d) => {
+              onExtra(d)
+              setPicking(false)
+            }}
+            onCancel={() => setPicking(false)}
+            maxAmount={subtotal - discount}
+          />
+        ) : null}
         <div className="flex items-baseline justify-between pt-1">
           <dt className="text-[16px] font-bold">Total</dt>
           <dd className="text-[24px] font-bold tabular-nums">{formatMoney(total)}</dd>
@@ -193,5 +249,87 @@ export function BillCard({
         <p className="-mt-2 text-center text-[12px] text-muted-foreground">Choose how the customer pays.</p>
       ) : null}
     </section>
+  )
+}
+
+/** Quick % chips, or type a % / ringgit amount. */
+function DiscountPicker({
+  onPick,
+  onCancel,
+  maxAmount,
+}: {
+  onPick: (d: ExtraDiscount) => void
+  onCancel: () => void
+  maxAmount: number
+}) {
+  const [kind, setKind] = useState<ExtraDiscount["kind"]>("percent")
+  const [value, setValue] = useState("")
+  const [error, setError] = useState<string | null>(null)
+
+  function apply() {
+    const n = Number(value)
+    if (!value.trim() || !Number.isFinite(n) || n <= 0) return setError("Type how much discount to give.")
+    if (kind === "percent" && n > 100) return setError("A discount can't be more than 100%.")
+    if (kind === "amount" && n > maxAmount) return setError(`A discount can't be more than the bill (${formatMoney(maxAmount)}).`)
+    onPick({ kind, value: kind === "percent" ? Math.round(n * 100) / 100 : Math.round(n * 100) / 100 })
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5 rounded-lg bg-muted p-3">
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] font-semibold">Give a discount</p>
+        <button type="button" onClick={onCancel} aria-label="Close" className="-m-2 flex size-9 items-center justify-center rounded-full text-muted-foreground">
+          <X className="size-4" />
+        </button>
+      </div>
+      <div className="grid grid-cols-4 gap-2">
+        {[5, 10, 15, 20].map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => onPick({ kind: "percent", value: p })}
+            className="h-11 rounded-full border border-border bg-card text-[15px] font-semibold"
+          >
+            {p}%
+          </button>
+        ))}
+      </div>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          apply()
+        }}
+      >
+        <div role="radiogroup" aria-label="Discount type" className="flex shrink-0 rounded-lg border border-border bg-card p-0.5">
+          {(["percent", "amount"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={kind === k}
+              onClick={() => setKind(k)}
+              className={cn("keep-bg h-10 w-11 rounded-md text-[14px] font-semibold", kind === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}
+            >
+              {k === "percent" ? "%" : "RM"}
+            </button>
+          ))}
+        </div>
+        <Input
+          inputMode="decimal"
+          aria-label={kind === "percent" ? "Discount in %" : "Discount in RM"}
+          placeholder={kind === "percent" ? "e.g. 12" : "e.g. 5.00"}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value.replace(/[^0-9.]/g, ""))
+            setError(null)
+          }}
+        />
+        <Button type="submit" className="shrink-0">
+          Apply
+        </Button>
+      </form>
+      <FormError message={error} />
+    </div>
   )
 }

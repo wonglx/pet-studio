@@ -183,6 +183,10 @@ Design mockups exist for every screen below — follow their layout.
 - Right: bill — customer, line items (remove ×), Subtotal, member discount, **Total**,
   payment method 2×2: **Cash · Card · DuitNow QR · Touch 'n Go**, big **Charge RM …** button; after payment the receipt has a **Send receipt on WhatsApp** button.
 - Phase 1: payment is recorded manually (staff confirm the customer paid). No payment gateway yet.
+- **Discount** (added on request): under the member discount, **Add discount** opens quick chips 5% · 10% · 15% · 20%,
+  or type a % or an RM amount. It comes on top of the member discount (the % is of what is left after it) and can't be more
+  than the bill. `invoices.discount` is the whole discount; `extra_discount` / `extra_discount_label` ("10%", empty for RM)
+  hold the counter part. Receipts show "Member discount" and "Discount (10%)" as separate lines.
 - **Walk-in** (added on request): Choose customer › **Walk-in customer** opens a small form with optional Name and Phone.
   No phone = the bill goes to the shared hidden "Walk-in" customer (`customers.is_walkin`, no phone) and the typed name is
   kept on `invoices.walkin_name`; the receipt shows "Name (walk-in)" and has no WhatsApp button.
@@ -240,7 +244,7 @@ bookings(id, pet_id, customer_id, kind['bath','hotel'], staff_id nullable, room_
          tag_color, notes, whatsapp_reminder bool, reminder_sent_at, created_by, created_at,
          cancelled_at, cancelled_by→staff, cancel_reason['customer_asked','no_show','pet_unwell','shop_closed','other'], cancel_note)
 booking_addons(booking_id, service_id, price)
-invoices(id, invoice_no 'INV-000001', booking_id nullable, customer_id, walkin_name nullable, subtotal, discount, total, payment_method['cash','card','duitnow_qr','tng'],
+invoices(id, invoice_no 'INV-000001', booking_id nullable, customer_id, walkin_name nullable, extra_discount, extra_discount_label, subtotal, discount, total, payment_method['cash','card','duitnow_qr','tng'],
          paid_at, created_by)
 invoice_lines(invoice_id, description, qty, unit_price, amount)
 credit_notes(id, credit_no 'CN-000001', invoice_id, customer_id, amount, refund_method, reason, note, restocked, refunded_at, created_by)

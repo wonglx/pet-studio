@@ -1,7 +1,7 @@
 import { CheckCircle2 } from "lucide-react"
 
 import { ShopLogo } from "@/components/layout/shop-logo"
-import { PAYMENT_LABEL, invoiceCustomerName, type Invoice } from "@/lib/checkout"
+import { PAYMENT_LABEL, invoiceCustomerName, invoiceDiscounts, type Invoice } from "@/lib/checkout"
 import { formatDay, formatMoney, formatTime } from "@/lib/format"
 import { phoneText } from "@/lib/phone"
 import { refundStatus, refundedTotal } from "@/lib/refunds"
@@ -21,6 +21,7 @@ export function ReceiptView({
   /** Tap a refund line to see its credit note */
   onOpenCreditNote?: (creditNoteId: string) => void
 }) {
+  const discounts = invoiceDiscounts(invoice)
   const refunded = refundedTotal(invoice)
   const status = refundStatus(invoice.total, refunded)
   return (
@@ -58,10 +59,16 @@ export function ReceiptView({
           <dt className="text-muted-foreground">Subtotal</dt>
           <dd className="tabular-nums">{formatMoney(invoice.subtotal)}</dd>
         </div>
-        {Number(invoice.discount) > 0 ? (
+        {discounts.member > 0 ? (
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Member discount</dt>
-            <dd className="tabular-nums">– {formatMoney(invoice.discount)}</dd>
+            <dd className="tabular-nums">– {formatMoney(discounts.member)}</dd>
+          </div>
+        ) : null}
+        {discounts.extra > 0 ? (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">{discounts.extraText}</dt>
+            <dd className="tabular-nums">– {formatMoney(discounts.extra)}</dd>
           </div>
         ) : null}
         <div className="flex items-baseline justify-between pt-1">
