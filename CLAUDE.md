@@ -42,46 +42,49 @@ Rules:
 
 ## 3. Design system (match exactly)
 
-Style: **dusty blue on recycled paper** (the owner chose it; calm, warm, a little MUJI). Off-white cards with a soft
-shadow on a warm **recycled-paper background** (faint grain and speckles, drawn with an inline SVG in `globals.css`,
-no image file), dark brown text, quiet earth-tone colours, **one dusty-blue accent**, fine 1px hairline borders,
-lots of white space, no gradients, no heavy shadows, no bright candy colours. Stat cards on Home and Pet Hotel are softly
-filled (blue, sand, sage, clay; `StatCard fillClass`). A few small paw prints are welcome as decoration
-(🐾 after the Home greeting, a light `PawPrint` icon in empty states and empty room tiles); no other emoji.
+Style: **soft grey** (the owner chose it from a reference screenshot). Clean, very light grey page, white rounded
+cards with a very soft shadow, near-black text and near-black filled buttons, fine 1px hairline borders, lots of white
+space, no gradients, no paper texture. Colour comes only from **small soft accents** (lilac, butter yellow, mauve,
+orange, mint, sky) on stat cards, tags and calendar blocks, plus one **orange highlight** for the input being typed
+in and the "now" line. Stat cards on Home and Pet Hotel are softly filled (lilac, orange, yellow, mauve;
+`StatCard fillClass`). A few small paw prints are welcome as decoration (🐾 after the Home greeting, a light
+`PawPrint` icon in empty states and empty room tiles); no other emoji.
 
-Interaction (same as the lash app): anything tappable turns soft blue (`accent-soft`) on hover and while
-pressed, and things with a full outline also get a blue edge (rules in `globals.css`, add `keep-bg` to opt out).
-Filled blue buttons darken to `#3E5368` and have a soft shadow. Colour-tag blocks get a blue ring instead.
-PIN keys are round (76px), fill blue while pressed; dots pop in and shake red on a wrong PIN.
+Interaction (same as the lash app): anything tappable turns soft grey (`accent-soft`) on hover and while
+pressed, and things with a full outline also get a darker grey edge (rules in `globals.css`, add `keep-bg` to opt out).
+Filled black buttons lighten to `#3A3A3C` and have a soft shadow. Colour-tag blocks get a dark ring instead.
+Inputs get an orange edge (and a faint orange glow) on hover and while typing.
+PIN keys are round (76px), fill black while pressed; dots pop in and shake red on a wrong PIN.
 
 ### Colours
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#F2EEE7` | Page background (recycled paper; grain via `--paper-grain`) |
-| `card` | `#FBFAF7` | Cards, sidebar (rounded cards get a soft shadow `0 2px 12px rgba(70,50,30,.06)`) |
-| `border` | `#E8E2D8` | Card borders, dividers, always 1px (`#F1EDE6` for inner row lines) |
-| `line-strong` | `#D9D1C4` | Dashed "add"/"empty" borders, chevrons, empty PIN dots, paw prints |
-| `text` | `#3A2F2A` | Main text (dark brown) |
-| `muted` | `#736659` | Secondary text, labels |
-| `accent` | `#4D6680` | Primary buttons, selected states, links, "now" line (hover `#3E5368`) |
-| `accent-soft` | `#E2E8EE` | Selected nav item, selected chips, hover/press background (text on it `#3B5269`) |
-| `today-col` | `#EEF2F5` | Today column on timelines |
-| `success` | `#8FA586` | Switches, "free" dots (green text: `#435A40`) |
-| `danger-bg / danger` | `#FDECEA` / `#B4322A` | Allergy and warning tags |
-| `warn-bg / warn` | `#FFF4D6` / `#8A5A12` | Soft warnings |
+| `bg` | `#F4F4F6` | Page background (very light grey) |
+| `card` | `#FFFFFF` | Cards, sidebar (rounded cards get `0 1px 2px rgba(0,0,0,.03), 0 4px 16px rgba(0,0,0,.04)`) |
+| `border` | `#ECECEF` | Card borders, dividers, always 1px (`#F2F2F4` for inner row lines) |
+| `line-strong` | `#D1D1D6` | Dashed "add"/"empty" borders, chevrons, empty PIN dots, paw prints, hover edge |
+| `text` | `#1C1C1E` | Main text (near-black) |
+| `muted` | `#6E6E73` | Secondary text, labels |
+| `accent` | `#1C1C1E` | Primary buttons, selected day / today pill, links (hover `#3A3A3C`) |
+| `accent-soft` | `#EFEFF2` | Selected nav item, selected chips, segmented track, hover/press background (text on it `#1C1C1E`) |
+| `highlight` | `#F06A1D` | Edge of the input being typed in, "now" line (orange text: `#C2410C`) |
+| `today-col` | `#F7F1FD` | Today column on timelines (light lilac) |
+| `success` | `#34C759` | Switches, "free" dots (green text: `#1E7A3C`) |
+| `danger-bg / danger` | `#FFF1F0` / `#C4291C` | Allergy and warning tags |
+| `warn-bg / warn` | `#FFF6D6` / `#7A5200` | Soft warnings |
 
 **Colour tags** (staff pick one per booking; shown on calendar & hotel timeline):
 | Tag | Soft fill | Strong (dot/border) |
 |---|---|---|
-| pink (clay) | `#F0E2DC` | `#C99A8A` |
-| peach (sand) | `#F2E4D6` | `#D3A07A` |
-| yellow (wheat) | `#F3EBD3` | `#CCAE62` |
-| mint (sage) | `#E3E9DD` | `#8FA586` |
-| sky (dusty blue) | `#E2E8EE` | `#8AA0B5` |
-| lavender (heather) | `#E8E3EC` | `#A596B5` |
-| grey | `#ECE8E2` | `#B3ABA0` (also used for checked-out stays) |
+| pink (mauve) | `#F5E9EF` | `#B4889B` |
+| peach (orange) | `#FDECDF` | `#F28C4E` |
+| yellow (butter) | `#FCF4D2` | `#EAC524` |
+| mint | `#E3F4EA` | `#6CC08C` |
+| sky | `#E6EEFC` | `#7EA5E6` |
+| lavender (lilac) | `#F3E7FB` | `#C681E6` |
+| grey | `#F0F0F2` | `#B8B8BE` (also used for checked-out stays) |
 
-Text on any tag fill is always `text` (`#3A2F2A`). Keep contrast ≥ 4.5:1.
+Text on any tag fill is always `text` (`#1C1C1E`). Keep contrast ≥ 4.5:1.
 
 ### Type
 - Font: **Inter** (Google Fonts), fallback `system-ui`. Add `Noto Sans SC` as fallback for Chinese names.
@@ -95,7 +98,7 @@ Text on any tag fill is always `text` (`#3A2F2A`). Keep contrast ≥ 4.5:1.
 ### Layout
 - Designed for iPad landscape (1180 × 820 CSS px) — must also work on larger iPads.
 - Left **sidebar** 220px, card colour, right border. Top: round shop logo (84px) + "Joey's Pet Studio" + "Pet Boarding · Bath".
-- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + bold blue text, other icons muted):
+- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + bold text, other icons muted):
   **Home · Bookings · Pet Hotel · Customers · Checkout · Settings**
 - "New Booking" primary button always at the top-right of Home, Bookings and Pet Hotel.
 
@@ -114,7 +117,7 @@ Pets never have uploaded photos — this keeps the app simple and free (no file 
 ### Phone layout (same app, responsive)
 One codebase for iPad and iPhone. Below 768px wide:
 - Sidebar becomes a **bottom tab bar** (Home · Bookings · Hotel · Customers · Checkout), 82px, icons + labels. Settings opens from the Home header.
-- Header: page title + round blue "+" (New Booking); Lock and Settings are round outlined buttons next to it on Home.
+- Header: page title + round black "+" (New Booking); Lock and Settings are round outlined buttons next to it on Home.
 - Home: 4 small stat cards (2×2), Today list, Hotel rooms as 4×2 mini tiles.
 - Bookings: week strip, staff segmented control (All / each staff), vertical list of booking cards (time left, staff tag on card).
 - Pet Hotel: 3 stat cards, compact 7-day timeline (room code + bars with pet name only, today column + now line), then "Today's check-ins & outs" list.
@@ -138,7 +141,7 @@ Design mockups exist for every screen below — follow their layout.
 - Right card: hotel rooms as small tiles (room code + pet name, or dashed "Empty"). "Timeline ›".
 
 ### 4.3 Bookings (calendar)
-- Week strip (Mon–Sun, selected day = blue). Day / Week / Month toggle (Day view first).
+- Week strip (Mon–Sun, selected day = black). Day / Week / Month toggle (Day view first).
 - **Day view**: one column per staff member + "Unassigned"; time axis 10:00–18:00 (from opening hours); booking cards
   placed by start/end time, coloured by colour tag (soft fill + 6px left border in strong colour), showing pet, breed · service,
   status (Confirmed · Reminder sent / Pending / In progress / Done).
@@ -147,11 +150,11 @@ Design mockups exist for every screen below — follow their layout.
 
 ### 4.4 Pet Hotel (timeline)
 - 4 stat cards: Rooms · Staying tonight · Check-outs today · Empty.
-- Grid: one row per room (code + room type), 7 day columns (header shows weekday + date; today = blue pill).
+- Grid: one row per room (code + room type), 7 day columns (header shows weekday + date; today = black pill).
 - Each stay is a bar from check-in to check-out time (half-day offsets), coloured by its colour tag:
   dot + pet name, then `26/11 – 30/11 · 4 nights`. Future bookings = white bar with dashed border.
   Checked-out = grey. Empty row shows "Empty · tap to check a pet in".
-- Today column tinted `today-col`, plus a 2px blue **now line** at the current time (moves live).
+- Today column tinted `today-col`, plus a 2px orange **now line** at the current time (moves live).
 - Legend at the bottom. Swipe/arrows to move weeks.
 
 ### 4.5 New Booking (large modal, 3 columns)
@@ -176,7 +179,7 @@ Design mockups exist for every screen below — follow their layout.
 - No vaccine section.
 
 ### 4.7 Checkout
-- Left: size toggle (Small / Medium / Large), category chips (Bath · Hotel · Add-ons · Products), item cards grid (tap to add, blue check when added).
+- Left: size toggle (Small / Medium / Large), category chips (Bath · Hotel · Add-ons · Products), item cards grid (tap to add, black check when added).
 - Right: bill — customer, line items (remove ×), Subtotal, member discount, **Total**,
   payment method 2×2: **Cash · Card · DuitNow QR · Touch 'n Go**, big **Charge RM …** button; after payment the receipt has a **Send receipt on WhatsApp** button.
 - Phase 1: payment is recorded manually (staff confirm the customer paid). No payment gateway yet.
@@ -255,7 +258,7 @@ message_log(id, booking_id, to_phone, template, status['queued','sent','failed']
 
 ### Cancelling a booking
 - "Cancel booking" opens a confirm dialog: title "Cancel this booking?", booking summary, **reason chips**
-  (Customer asked · No-show · Pet unwell · Shop closed · Other), optional note, toggle **"Tell the owner on WhatsApp"** (on by default),
+  (Customer late · Customer asked · No-show · Pet unwell · Shop closed · Other), optional note, toggle **"Tell the owner on WhatsApp"** (on by default),
   info text, buttons **Keep booking** (grey) and **Cancel booking** (red `#D70015`).
 - On cancel: set `status = 'cancelled'`, save `cancelled_at`, `cancelled_by`, `cancel_reason`, `cancel_note`. **Never delete the row.**
 - The time slot / hotel room becomes free immediately (cancelled bookings are excluded from the overlap constraint).
@@ -263,14 +266,26 @@ message_log(id, booking_id, to_phone, template, status['queued','sent','failed']
 - Cancelled bookings are hidden from the calendar and hotel timeline by default ("Show cancelled" filter), but stay in the pet's
   visit history with a grey "Cancelled" pill and the reason.
 - **Restore**: owner can restore a cancelled booking if the slot/room is still free.
-- Only bookings that are not yet checked out/paid can be cancelled. If a deposit was paid, show "Record refund" (manual, phase 1).
-- "No-show" is counted per customer and shown on the customer profile (e.g. "2 no-shows").
+- Bookings that already started (In progress / checked in) or a bath marked Done but **not paid** can still be cancelled;
+  the dialog then shows a yellow note. Paid bookings can't be cancelled (use a refund). If a deposit was paid, show "Record refund" (manual, phase 1).
+- "No-show" is counted per customer and shown on the customer profile (e.g. "2 no-shows"). "Customer late" (cancel or move reason)
+  is counted the same way ("Late 2 times").
+
+### Changing the time (customer late, leaving early, staying longer) — added on request
+- Booking details › **Change time** (any unlocked staff; not for cancelled, checked-out or paid bookings). RPC `change_booking_time`.
+- Bath: quick chips **+15 min · +30 min · +1 hour · Other time…** (date + start); length and staff stay the same. Warn (don't block)
+  if the staff member has another bath then. A started bath goes back to **Confirmed**.
+- Hotel: **− 1 night (leave early) · + 1 night (stay longer)** or pick dates. Once checked in, only the check-out can change.
+  Nights and room price are worked out again; the room can't be extended into another pet's stay (overlap rule).
+- Reason chips: Customer late · Customer asked · Shop's choice · Other. The first move saves `original_start_at` / `original_end_at`
+  (details show "Moved from 14:00 · Customer late"); `moved_at`, `moved_by`, `move_reason` hold the last move.
+- After saving, if "Tell the owner on WhatsApp" is on, offer the **Time changed** template.
 
 ## 7. WhatsApp messages (sent by hand — free)
 
 The owner chose **not** to use the paid Meta WhatsApp Cloud API. Messages are sent by hand instead:
-- Settings › **WhatsApp messages** holds 5 editable templates (booking confirmed, reminder the day before,
-  pet ready for pick-up, receipt, booking cancelled) with blanks like `{owner}`, `{pet}`, `{when}`, `{total}`, `{items}`.
+- Settings › **WhatsApp messages** holds editable templates (booking confirmed, reminder the day before,
+  pet ready for pick-up, receipt, refund, booking cancelled, time changed) with blanks like `{owner}`, `{pet}`, `{when}`, `{total}`, `{items}`.
   Saved in `settings` key `whatsapp_templates`; empty = use the built-in default text.
 - A "Send" button fills in the template and opens `https://wa.me/<number>?text=<message>`; staff press Send in WhatsApp.
 - Home shows **Reminders for tomorrow** (bookings with `whatsapp_reminder = true`). Sending one sets `reminder_sent_at`.

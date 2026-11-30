@@ -128,7 +128,7 @@ export function RoomTimeline({
             <div
               aria-hidden
               data-testid="now-line"
-              className="pointer-events-none absolute top-0 bottom-0 w-0.5 -translate-x-1/2 bg-primary"
+              className="pointer-events-none absolute top-0 bottom-0 w-0.5 -translate-x-1/2 bg-highlight"
               style={{ left: `${now_}%` }}
             />
           ) : null}
@@ -212,7 +212,7 @@ export function TimelineLegend() {
         <span className="h-3.5 w-6 rounded border-l-[3px] border-tag-grey-strong bg-tag-grey" /> Checked out
       </span>
       <span className="flex items-center gap-2">
-        <span className="h-3.5 w-0.5 bg-primary" /> Now
+        <span className="h-3.5 w-0.5 bg-highlight" /> Now
       </span>
     </div>
   )

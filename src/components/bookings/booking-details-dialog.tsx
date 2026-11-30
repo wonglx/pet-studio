@@ -1,6 +1,6 @@
 "use client"
 
-import { Pencil, Receipt, RotateCcw, UserRound } from "lucide-react"
+import { Clock, Pencil, Receipt, RotateCcw, UserRound } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
@@ -8,6 +8,7 @@ import { FormError } from "@/components/common/field"
 import { TagPill } from "@/components/common/tag-pill"
 import { serviceLabel } from "@/components/bookings/booking-card"
 import { CancelBookingDialog } from "@/components/bookings/cancel-booking-dialog"
+import { ChangeTimeDialog } from "@/components/bookings/change-time-dialog"
 import { PetAvatar } from "@/components/pets/pet-avatar"
 import { useStaff } from "@/components/staff/staff-provider"
 import { useMessageSetup } from "@/components/whatsapp/use-message-setup"
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
   CANCEL_REASON_LABEL,
+  MOVE_REASON_LABEL,
   bookingErrorMessage,
   bookingTotal,
   restoreBooking,
@@ -27,6 +29,7 @@ import { formatDay, formatMoney, formatTime } from "@/lib/format"
 import { SIZE_LABEL } from "@/lib/pets"
 import { bookingValues, fillTemplate, markReminderSent } from "@/lib/whatsapp"
 import { formatPhone } from "@/lib/phone"
+import { klDate } from "@/lib/time"
 
 const STATUS_TONE = {
   pending: "neutral",
@@ -52,6 +55,7 @@ export function BookingDetailsDialog({
 }) {
   const { isOwner } = useStaff()
   const [cancelOpen, setCancelOpen] = useState(false)
+  const [timeOpen, setTimeOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const messages = useMessageSetup()
@@ -73,9 +77,13 @@ export function BookingDetailsDialog({
   }
 
   const b = booking
+  const paid = Boolean(b && b.invoices?.length)
+  // Started bookings can still be moved; done-but-unpaid baths can still be cancelled
+  const canMove = Boolean(b && !paid && ["pending", "confirmed", "in_progress"].includes(b.status))
+  const canCancel = Boolean(b && !paid && ["pending", "confirmed", "in_progress", "done"].includes(b.status))
   return (
     <>
-      <Dialog open={Boolean(b) && !cancelOpen} onOpenChange={(o) => !o && (setError(null), onClose())}>
+      <Dialog open={Boolean(b) && !cancelOpen && !timeOpen} onOpenChange={(o) => !o && (setError(null), onClose())}>
         <DialogContent>
           {b ? (
             <div className="flex flex-col gap-4">
@@ -114,6 +122,15 @@ export function BookingDetailsDialog({
                 ) : (
                   <Row label="Time">{`${formatDay(b.start_at)}, ${formatTime(b.start_at)}–${formatTime(b.end_at)}`}</Row>
                 )}
+                {b.original_start_at ? (
+                  <Row label="Moved">
+                    from{" "}
+                    {b.kind === "hotel"
+                      ? `${formatDay(b.original_start_at)} – ${formatDay(b.original_end_at ?? b.original_start_at)}`
+                      : `${klDate(b.original_start_at) === klDate(b.start_at) ? "" : `${formatDay(b.original_start_at)}, `}${formatTime(b.original_start_at)}`}
+                    {b.move_reason ? ` · ${MOVE_REASON_LABEL[b.move_reason]}` : ""}
+                  </Row>
+                ) : null}
                 <Row label="Staff">{b.staff?.name ?? "Unassigned"}</Row>
                 <Row label="Owner">
                   {b.customer.name} ·{" "}
@@ -191,13 +208,16 @@ export function BookingDetailsDialog({
                 </Button>
               ) : null}
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Button
                   variant="secondary"
                   disabled={b.status === "cancelled" || b.status === "checked_out"}
                   onClick={() => onEdit(b)}
                 >
                   <Pencil className="size-4" /> Edit
+                </Button>
+                <Button variant="secondary" disabled={!canMove} onClick={() => setTimeOpen(true)}>
+                  <Clock className="size-4" /> Change time
                 </Button>
                 <Button asChild variant="secondary">
                   <Link href={`/customers?pet=${b.pet.id}`}>
@@ -218,7 +238,7 @@ export function BookingDetailsDialog({
                       <RotateCcw className="size-4" /> Restore booking
                     </Button>
                   ) : null
-                ) : ["pending", "confirmed", "in_progress"].includes(b.status) ? (
+                ) : canCancel ? (
                   <Button variant="destructive" className="w-full" onClick={() => setCancelOpen(true)}>
                     Cancel booking
                   </Button>
@@ -228,6 +248,19 @@ export function BookingDetailsDialog({
           ) : null}
         </DialogContent>
       </Dialog>
+
+      {b ? (
+        <ChangeTimeDialog
+          booking={b}
+          open={timeOpen}
+          onOpenChange={setTimeOpen}
+          onSaved={() => {
+            setTimeOpen(false)
+            onChanged()
+            onClose()
+          }}
+        />
+      ) : null}
 
       {b ? (
         <CancelBookingDialog

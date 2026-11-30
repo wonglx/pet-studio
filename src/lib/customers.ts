@@ -27,7 +27,7 @@ export type CustomerListItem = Customer & {
 
 export type CustomerDetail = Customer & { pets: Pet[] }
 
-export type CustomerStats = { totalSpent: number; noShows: number }
+export type CustomerStats = { totalSpent: number; noShows: number; lates: number }
 
 export type Visit = {
   id: string
@@ -36,7 +36,7 @@ export type Visit = {
   end_at: string
   status: "pending" | "confirmed" | "in_progress" | "done" | "checked_out" | "cancelled"
   notes: string | null
-  cancel_reason: "customer_asked" | "no_show" | "pet_unwell" | "shop_closed" | "other" | null
+  cancel_reason: "customer_late" | "customer_asked" | "no_show" | "pet_unwell" | "shop_closed" | "other" | null
   cancel_note: string | null
   staff: { name: string } | null
   room: { code: string } | null
@@ -73,7 +73,7 @@ export async function getCustomer(id: string): Promise<CustomerDetail | null> {
 /** Total spent (all invoices minus refunds) and number of no-shows, for the Owner card. */
 export async function getCustomerStats(customerId: string): Promise<CustomerStats> {
   const supabase = getSupabase()
-  const [invoices, refunds, noShows] = await Promise.all([
+  const [invoices, refunds, noShows, lates] = await Promise.all([
     supabase.from("invoices").select("total").eq("customer_id", customerId),
     supabase.from("credit_notes").select("amount").eq("customer_id", customerId),
     supabase
@@ -81,14 +81,20 @@ export async function getCustomerStats(customerId: string): Promise<CustomerStat
       .select("id", { count: "exact", head: true })
       .eq("customer_id", customerId)
       .eq("cancel_reason", "no_show"),
+    supabase
+      .from("bookings")
+      .select("id", { count: "exact", head: true })
+      .eq("customer_id", customerId)
+      .or("cancel_reason.eq.customer_late,move_reason.eq.customer_late"),
   ])
   if (invoices.error) throw invoices.error
   if (refunds.error) throw refunds.error
   if (noShows.error) throw noShows.error
+  if (lates.error) throw lates.error
   // Refunds (credit notes) are taken off
   const totalSpent =
     (invoices.data ?? []).reduce((sum, row) => sum + Number(row.total), 0) - (refunds.data ?? []).reduce((sum, row) => sum + Number(row.amount), 0)
-  return { totalSpent, noShows: noShows.count ?? 0 }
+  return { totalSpent, noShows: noShows.count ?? 0, lates: lates.count ?? 0 }
 }
 
 /** A pet's bookings, newest first (including cancelled ones, per CLAUDE.md). */

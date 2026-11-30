@@ -107,6 +107,16 @@ function CancelForm({ booking, onCancelled, onKeep }: { booking: Booking; onCanc
         </DialogDescription>
       </DialogHeader>
 
+      {booking.status === "in_progress" || booking.status === "done" ? (
+        <p className="rounded-xl bg-warn-soft px-3.5 py-2.5 text-[13px] text-warn">
+          {booking.kind === "hotel"
+            ? `${booking.pet.name} is already checked in. If ${booking.pet.name} is leaving early, use Change time to move the check-out, then Checkout for the nights stayed.`
+            : booking.status === "done"
+              ? "This bath is marked done but not paid. Cancelling means no charge."
+              : `This bath has already started. Cancelling frees ${booking.staff?.name ?? "the"}${booking.staff ? "'s" : ""} time from now.`}
+        </p>
+      ) : null}
+
       <div className="flex flex-col gap-2">
         <p className="text-[13px] font-semibold">Reason</p>
         <div role="radiogroup" aria-label="Reason" className="flex flex-wrap gap-2">

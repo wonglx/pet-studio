@@ -8,7 +8,7 @@ import type { CreditNote } from "@/lib/refunds"
 import { getSetting } from "@/lib/settings"
 import { getSupabase } from "@/lib/supabase/client"
 
-export type TemplateKey = "confirmation" | "reminder" | "ready" | "receipt" | "refund" | "cancelled"
+export type TemplateKey = "confirmation" | "reminder" | "ready" | "receipt" | "refund" | "cancelled" | "moved"
 
 export const TEMPLATE_LABEL: Record<TemplateKey, string> = {
   confirmation: "Booking confirmed",
@@ -17,6 +17,7 @@ export const TEMPLATE_LABEL: Record<TemplateKey, string> = {
   receipt: "Receipt",
   refund: "Refund (credit note)",
   cancelled: "Booking cancelled",
+  moved: "Time changed",
 }
 
 export const DEFAULT_TEMPLATES: Record<TemplateKey, string> = {
@@ -29,6 +30,7 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, string> = {
     "Hi {owner}, we have refunded {total} to you by {method}.\n\nCredit note {number} for receipt {invoice}, {date}\n{items}\n\nThank you, {shop}",
   cancelled:
     "Hi {owner}, your booking for {pet} ({service}, {when}) at {shop} has been cancelled. Reply here if you would like to book another time.",
+  moved: "Hi {owner}, {pet}'s {service} at {shop} has moved to {when}. Reply here if this time doesn't suit you. Thank you!",
 }
 
 /** The blanks staff can use in a template, with what they become. */
