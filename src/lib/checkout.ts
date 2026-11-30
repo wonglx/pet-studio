@@ -1,6 +1,7 @@
 // Checkout: bill lines, member discount, recording a payment, receipts.
 import type { MemberLevel } from "@/lib/customers"
 import type { CreditNote } from "@/lib/refunds"
+import { formatMoney } from "@/lib/format"
 import { getSupabase } from "@/lib/supabase/client"
 
 export type PaymentMethod = "cash" | "card" | "duitnow_qr" | "tng"
@@ -47,7 +48,12 @@ export type Invoice = {
   invoice_no: string
   booking_id: string | null
   subtotal: number
+  /** Whole discount: member discount + extra discount */
   discount: number
+  /** Discount given at the counter (part of `discount`) */
+  extra_discount: number
+  /** How it was given, e.g. "10%" (null for a ringgit amount) */
+  extra_discount_label: string | null
   total: number
   payment_method: PaymentMethod
   paid_at: string
@@ -73,11 +79,32 @@ export function lineAmount(l: Pick<BillLine, "qty" | "unit_price">) {
   return sen(l.qty * l.unit_price)
 }
 
-/** Subtotal, member discount and total — the same sums the database makes. */
-export function billTotals(lines: BillLine[], discountPercent: number) {
+/** Discount given at the counter: a % (of the bill after the member discount) or a ringgit amount. */
+export type ExtraDiscount = { kind: "percent" | "amount"; value: number }
+
+/** "10%" or "RM 5.00": how an extra discount is shown on the bill. */
+export function extraDiscountLabel(d: ExtraDiscount) {
+  return d.kind === "percent" ? `${d.value}%` : formatMoney(d.value)
+}
+
+/** Subtotal, member discount, extra discount and total — the same sums the database makes. */
+export function billTotals(lines: BillLine[], discountPercent: number, extra?: ExtraDiscount | null) {
   const subtotal = sen(lines.reduce((s, l) => s + lineAmount(l), 0))
   const discount = sen((subtotal * discountPercent) / 100)
-  return { subtotal, discount, total: sen(subtotal - discount) }
+  const left = sen(subtotal - discount)
+  const extraOff = !extra ? 0 : extra.kind === "percent" ? sen((left * extra.value) / 100) : Math.min(sen(extra.value), left)
+  return { subtotal, discount, extra: extraOff, total: sen(left - extraOff) }
+}
+
+/** Discount lines on a receipt: member part and counter part (invoice.discount is both together). */
+export function invoiceDiscounts(inv: Pick<Invoice, "discount" | "extra_discount" | "extra_discount_label">) {
+  const extra = Number(inv.extra_discount ?? 0)
+  const member = sen(Number(inv.discount) - extra)
+  return {
+    member,
+    extra,
+    extraText: inv.extra_discount_label ? `Discount (${inv.extra_discount_label})` : "Discount",
+  }
 }
 
 /** Member discount % per level from Settings, e.g. { vip: 5, vvip: 10 }. */
@@ -88,7 +115,7 @@ export async function getMemberDiscounts(): Promise<Record<MemberLevel, number>>
 }
 
 const INVOICE_SELECT =
-  "id, invoice_no, booking_id, subtotal, discount, total, payment_method, paid_at, walkin_name, " +
+  "id, invoice_no, booking_id, subtotal, discount, extra_discount, extra_discount_label, total, payment_method, paid_at, walkin_name, " +
   "customer:customer_id(id, name, phone_e164), invoice_lines(id, line_no, description, qty, unit_price, amount, service_id, service:service_id(kind)), " +
   "credit_notes!credit_notes_invoice_id_fkey(id, credit_no, amount, refund_method, reason, note, restocked, refunded_at, " +
   "credit_note_lines(invoice_line_id, line_no, description, qty, amount)), " +
@@ -168,6 +195,8 @@ export async function recordPayment(input: {
   /** Walk-in only: optional name, and phone (E.164) to save them as a customer */
   walkinName?: string | null
   walkinPhone?: string | null
+  /** Discount given at the counter */
+  extra?: ExtraDiscount | null
 }): Promise<string> {
   const { data, error } = await getSupabase().rpc("record_payment", {
     p_booking_id: input.bookingId,
@@ -178,6 +207,8 @@ export async function recordPayment(input: {
     p_send_receipt: input.sendReceipt,
     p_walkin_name: input.walkinName ?? null,
     p_walkin_phone: input.walkinPhone ?? null,
+    p_extra_percent: input.extra?.kind === "percent" ? input.extra.value : null,
+    p_extra_amount: input.extra?.kind === "amount" ? input.extra.value : null,
   })
   if (error) throw error
   return data as string

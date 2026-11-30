@@ -29,6 +29,7 @@ import {
 import {
   PAYMENT_LABEL,
   billTotals,
+  type ExtraDiscount,
   orderLines,
   getBookingInvoice,
   getInvoice,
@@ -121,6 +122,8 @@ export function CheckoutScreen() {
   const [choosing, setChoosing] = useState(false)
   // Walk-in: optional name and phone (a phone saves them as a customer)
   const [walkInOpen, setWalkInOpen] = useState(false)
+  // Discount given at the counter (on top of the member discount)
+  const [extra, setExtra] = useState<ExtraDiscount | null>(null)
   const [walkInForm, setWalkInForm] = useState({ name: "", phone: "" })
   const [walkInError, setWalkInError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
@@ -188,7 +191,7 @@ export function CheckoutScreen() {
   const shownSize = customer || !fromPet || sizeChosen ? size : checkoutSize(fromPet.size)
 
   const discountPercent = shownCustomer ? discounts[shownCustomer.member_level] : 0
-  const { total } = billTotals(lines, discountPercent)
+  const { total, extra: extraOff } = billTotals(lines, discountPercent, extra)
   // Bill order: services first, then products
   const shownLines = orderLines(lines)
   const maxQty = (l: BillLine) => (l.kind === "product" && l.service_id ? (stock.get(l.service_id) ?? 0) : undefined)
@@ -215,6 +218,8 @@ export function CheckoutScreen() {
         sendReceipt: false,
         walkinName: walkIn ? walkInForm.name.trim() || null : null,
         walkinPhone: walkIn ? shownCustomer.phone_e164 : null,
+        // A ringgit discount is never more than the bill (items may have been removed since)
+        extra: extra?.kind === "amount" ? { kind: "amount", value: extraOff } : extra,
       })
       const invoice = await getInvoice(id)
       setStockVersion((v) => v + 1)
@@ -276,6 +281,7 @@ export function CheckoutScreen() {
     setCustomer(null)
     setWalkInForm({ name: "", phone: "" })
     setLines([])
+    setExtra(null)
     setMethod(null)
     setError(null)
     router.replace(pathname, { scroll: false })
@@ -406,6 +412,8 @@ export function CheckoutScreen() {
               onQty={(key, qty) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, qty } : l)))}
               onRemove={(key) => setLines((ls) => ls.filter((l) => l.key !== key))}
               discountPercent={discountPercent}
+              extra={extra}
+              onExtra={setExtra}
               method={method}
               onMethod={setMethod}
               onCharge={() => setConfirming(true)}

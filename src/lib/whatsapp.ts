@@ -1,7 +1,7 @@
 // WhatsApp messages sent BY HAND: the app fills in a saved template and opens
 // WhatsApp with the text ready; staff press Send. No Meta account or fees.
 import { bookingTotal, type Booking } from "@/lib/bookings"
-import { PAYMENT_LABEL, type Invoice } from "@/lib/checkout"
+import { PAYMENT_LABEL, invoiceDiscounts, type Invoice } from "@/lib/checkout"
 import { formatDay, formatMoney, formatTime } from "@/lib/format"
 import { formatPhone } from "@/lib/phone"
 import type { CreditNote } from "@/lib/refunds"
@@ -89,7 +89,9 @@ export function receiptValues(inv: Invoice, petName: string, shop: ShopInfo): Bl
   const items = [...inv.invoice_lines]
     .sort((a, b) => (a.line_no ?? 0) - (b.line_no ?? 0))
     .map((l, i) => `${i + 1}. ${l.description}${Number(l.qty) !== 1 ? ` × ${Number(l.qty)}` : ""} – ${formatMoney(l.amount)}`)
-  if (Number(inv.discount) > 0) items.push(`Member discount – ${formatMoney(inv.discount)}`)
+  const off = invoiceDiscounts(inv)
+  if (off.member > 0) items.push(`Member discount – ${formatMoney(off.member)}`)
+  if (off.extra > 0) items.push(`${off.extraText} – ${formatMoney(off.extra)}`)
   return {
     owner: inv.walkin_name ?? (inv.customer.phone_e164 ? inv.customer.name : ""),
     pet: petName,
