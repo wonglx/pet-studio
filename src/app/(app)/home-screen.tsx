@@ -103,10 +103,10 @@ export function HomeScreen() {
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Bookings today" value={count ?? "–"} dotClass="bg-primary" />
-        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-lavender-strong" />
-        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-peach-strong" />
-        <StatCard label="WhatsApp reminders sent" value={remindersSent ?? "–"} dotClass="bg-success" />
+        <StatCard label="Bookings today" value={count ?? "–"} dotClass="bg-primary" fillClass="bg-tag-pink" />
+        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-lavender-strong" fillClass="bg-tag-lavender" />
+        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-peach-strong" fillClass="bg-tag-peach" />
+        <StatCard label="WhatsApp reminders sent" value={remindersSent ?? "–"} dotClass="bg-success" fillClass="bg-tag-mint" />
       </div>
 
       {isOwner ? <StockNotice today={today} /> : null}

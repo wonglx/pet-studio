@@ -13,7 +13,7 @@ type PinPadProps = {
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const
 
-/** 4 dots + a big round number pad. Keys fill brown while pressed; wrong PIN = dots shake and clear. */
+/** 4 dots + a big round number pad. Keys fill berry pink while pressed; wrong PIN = dots shake and clear. */
 export function PinPad({ onComplete, disabled = false }: PinPadProps) {
   const [pin, setPin] = useState("")
   const [checking, setChecking] = useState(false)
@@ -90,7 +90,7 @@ export function PinPad({ onComplete, disabled = false }: PinPadProps) {
                 "flex size-[76px] items-center justify-center rounded-full text-[30px] font-normal select-none disabled:opacity-50",
                 key === "del"
                   ? "text-muted-foreground"
-                  : "pin-key border border-border bg-card shadow-[0_2px_10px_rgba(128,98,69,0.08)]"
+                  : "pin-key border border-border bg-card shadow-[0_2px_10px_rgba(191,63,116,0.08)]"
               )}
             >
               {key === "del" ? <Delete className="size-7" strokeWidth={1.5} /> : key}

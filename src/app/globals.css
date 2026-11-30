@@ -4,22 +4,22 @@
 
 /*
  * Design tokens — Joey's Pet Studio (see CLAUDE.md section 3).
- * Cream, MUJI-like: unbleached-paper background, off-white cards,
- * warm brown-grey text and one kraft-brown accent.
+ * Candy on light yellow: soft butter-yellow background, white cards, soft macaron
+ * pastels (pink, lavender, peach, mint, lemon, sky) and one berry-pink accent.
  *
  * How the CLAUDE.md token names map to Tailwind classes:
- *   bg          #F9F6F0  -> bg-background   (page background)
- *   card        #FFFEFB  -> bg-card
- *   border      #EEE8DE  -> border-border   (inner row lines: border-line-soft)
- *   line-strong #D6CCBE  -> border-line-strong / text-line-strong (dashed "add" borders, chevrons, empty PIN dots)
- *   text        #3D3631  -> text-foreground
- *   muted       #716659  -> text-muted-foreground
- *   accent      #806245  -> bg-primary / text-primary (hover #674D34 -> bg-primary-hover)
- *   accent-soft #F1E9DC  -> bg-accent (with text-accent-foreground = #6E5236)
- *   today-col   #FBF6EC  -> bg-today
- *   success     #7E9A6C  -> bg-success (switches, dots); green text: text-success-ink #4E6B3F
- *   danger      #FAEDE8 / #A33A2C -> bg-danger-soft / text-danger
- *   warn        #FAF0DC / #8A5A12 -> bg-warn-soft / text-warn
+ *   bg          #FFF9E5  -> bg-background   (page background)
+ *   card        #FFFFFF  -> bg-card
+ *   border      #F3E8C6  -> border-border   (inner row lines: border-line-soft)
+ *   line-strong #EAD9A6  -> border-line-strong / text-line-strong (dashed "add" borders, chevrons, empty PIN dots, paws)
+ *   text        #3A2E3F  -> text-foreground
+ *   muted       #74657B  -> text-muted-foreground
+ *   accent      #BF3F74  -> bg-primary / text-primary (hover #A3305F -> bg-primary-hover)
+ *   accent-soft #FDE6EF  -> bg-accent (with text-accent-foreground = #A3375F)
+ *   today-col   #FFF0F5  -> bg-today
+ *   success     #5ECFA5  -> bg-success (switches, dots); green text: text-success-ink #2A7152
+ *   danger      #FDECEA / #B4322A -> bg-danger-soft / text-danger
+ *   warn        #FFF4D6 / #8A5A12 -> bg-warn-soft / text-warn
  *   Cancel button red #B3261E -> bg-destructive
  *   Colour tags -> bg-tag-pink (soft fill), bg-tag-pink-strong (dot/border), etc.
  *
@@ -48,34 +48,34 @@
   --color-ring: var(--ring);
 
   /* Extra app colours */
-  --color-line-soft: #f4efe7;
-  --color-line-strong: #d6ccbe;
-  --color-switch-off: #e8e1d5;
-  --color-primary-hover: #674d34;
-  --color-success-ink: #4e6b3f;
-  --color-danger-soft-hover: #f5ded6;
-  --color-today: #fbf6ec;
-  --color-success: #7e9a6c;
-  --color-danger: #a33a2c;
-  --color-danger-soft: #faede8;
+  --color-line-soft: #fbf4df;
+  --color-line-strong: #ead9a6;
+  --color-switch-off: #f0e2ea;
+  --color-primary-hover: #a3305f;
+  --color-success-ink: #2a7152;
+  --color-danger-soft-hover: #fadad6;
+  --color-today: #fff0f5;
+  --color-success: #5ecfa5;
+  --color-danger: #b4322a;
+  --color-danger-soft: #fdecea;
   --color-warn: #8a5a12;
-  --color-warn-soft: #faf0dc;
+  --color-warn-soft: #fff4d6;
 
   /* Colour tags: soft fill + strong (dot / left border) */
-  --color-tag-pink: #f6e6e4;
-  --color-tag-pink-strong: #d48c8c;
-  --color-tag-peach: #f8e9dc;
-  --color-tag-peach-strong: #d9935e;
-  --color-tag-yellow: #f6eed6;
-  --color-tag-yellow-strong: #cfa640;
-  --color-tag-mint: #e6efe1;
-  --color-tag-mint-strong: #7fa874;
-  --color-tag-sky: #e3ebf0;
-  --color-tag-sky-strong: #6f93b3;
-  --color-tag-lavender: #ece6ee;
-  --color-tag-lavender-strong: #9c88b0;
-  --color-tag-grey: #efebe5;
-  --color-tag-grey-strong: #b2aa9f;
+  --color-tag-pink: #ffe3ec;
+  --color-tag-pink-strong: #f48fb1;
+  --color-tag-peach: #ffe9da;
+  --color-tag-peach-strong: #ffab76;
+  --color-tag-yellow: #fff4c7;
+  --color-tag-yellow-strong: #f2c94c;
+  --color-tag-mint: #ddf6ec;
+  --color-tag-mint-strong: #5ecfa5;
+  --color-tag-sky: #ddeeff;
+  --color-tag-sky-strong: #6fb1f0;
+  --color-tag-lavender: #ede5ff;
+  --color-tag-lavender-strong: #a98bf5;
+  --color-tag-grey: #f2eef4;
+  --color-tag-grey-strong: #b9b0c0;
 
   /* Fonts: Inter, then Noto Sans SC for Chinese names */
   --font-sans: var(--font-inter), var(--font-noto-sc), system-ui, sans-serif;
@@ -110,24 +110,24 @@
 :root {
   --radius: 12px;
 
-  --background: #f9f6f0;
-  --foreground: #3d3631;
-  --card: #fffefb;
-  --card-foreground: #3d3631;
-  --popover: #fffefb;
-  --popover-foreground: #3d3631;
-  --primary: #806245;
+  --background: #fff9e5;
+  --foreground: #3a2e3f;
+  --card: #ffffff;
+  --card-foreground: #3a2e3f;
+  --popover: #ffffff;
+  --popover-foreground: #3a2e3f;
+  --primary: #bf3f74;
   --primary-foreground: #ffffff;
-  --secondary: #f3eee5;
-  --secondary-foreground: #3d3631;
-  --muted: #f3eee5;
-  --muted-foreground: #716659;
-  --accent: #f1e9dc;
-  --accent-foreground: #6e5236;
+  --secondary: #fcf1cf;
+  --secondary-foreground: #3a2e3f;
+  --muted: #fcf1cf;
+  --muted-foreground: #74657b;
+  --accent: #fde6ef;
+  --accent-foreground: #a3375f;
   --destructive: #b3261e;
-  --border: #eee8de;
-  --input: #e8e1d5;
-  --ring: #806245;
+  --border: #f3e8c6;
+  --input: #eedfb6;
+  --ring: #bf3f74;
 }
 
 /* Section labels: 12px, bold, uppercase, spaced, grey */
@@ -157,11 +157,11 @@
 
 /*
  * Hover and press feedback (like the lash app): anything you can tap turns
- * soft beige (things with an outline also get a brown edge) when the pointer is over it (iPad with trackpad,
+ * soft pink (things with an outline also get a berry edge) when the pointer is over it (iPad with trackpad,
  * computer) and while a finger is on it (iPad / iPhone).
  * Unlayered, so it wins over the Tailwind hover classes.
- * Left alone: filled buttons (brown, red, green), switches, things that are
- * already selected, and colour-tag blocks (those get a brown ring instead).
+ * Left alone: filled buttons (berry, red, green), switches, things that are
+ * already selected, and colour-tag blocks (those get a berry ring instead).
  * Add the class `keep-bg` to opt anything else out.
  */
 :is(a[href], button, [role="button"]):not(:disabled) {
@@ -200,7 +200,7 @@
   background-color: var(--color-accent);
   color: var(--color-accent-foreground);
 }
-/* Only things with a full outline get the brown edge (row dividers stay quiet). */
+/* Only things with a full outline get the berry edge (row dividers stay quiet). */
 @media (hover: hover) {
   :is(a[href], button, [role="button"])[class~="border"]:not(.bg-primary, [data-variant="default"], [class*="bg-tag-"], [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"], .pin-key, .keep-bg, :disabled):hover {
     border-color: var(--color-primary);
@@ -220,7 +220,7 @@
   box-shadow: 0 0 0 2px var(--color-primary);
 }
 
-/* PIN pad: round keys fill brown while pressed, dots pop in, shake on a wrong PIN */
+/* PIN pad: round keys fill berry pink while pressed, dots pop in, shake on a wrong PIN */
 .pin-key:is(button):not(:disabled):active {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
