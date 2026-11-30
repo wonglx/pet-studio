@@ -11,13 +11,22 @@ const MUTED = "#6E6E73"
 const LINE = "#D1D1D6"
 const GREEN = "#1E7A3C"
 
+/** Never waits more than `ms`: a slow phone must still get its picture. */
+function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([p, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))])
+}
+
 function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image()
-    img.onload = () => resolve(img)
-    img.onerror = () => resolve(null)
-    img.src = src
-  })
+  return withTimeout(
+    new Promise((resolve) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = () => resolve(null)
+      img.src = src
+    }),
+    3000,
+    null
+  )
 }
 
 /** Split text into lines that fit `width`. */
@@ -38,9 +47,10 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 }
 
 export async function receiptImage(data: ReceiptData, shop: ReceiptShop, footer?: string): Promise<Blob> {
-  if (typeof document !== "undefined" && document.fonts) await document.fonts.ready.catch(() => {})
+  if (document.fonts) await withTimeout(document.fonts.ready.then(() => undefined).catch(() => undefined), 2000, undefined)
   const family = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif"
-  const logo = await loadImage("/logo.svg")
+  // The PNG app icon, not logo.svg: iPhone Safari can fail to draw that SVG onto a canvas.
+  const logo = await loadImage("/icons/icon-192.png")
 
   const canvas = document.createElement("canvas")
   const ctx = canvas.getContext("2d")!
