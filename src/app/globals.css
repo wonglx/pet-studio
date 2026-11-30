@@ -251,3 +251,69 @@
 .bg-card:is(.rounded-xl, .rounded-2xl) {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 4px 16px rgba(0, 0, 0, 0.04);
 }
+
+/*
+ * Printing a receipt (Checkout › Print): only the plain receipt copy
+ * (`#print-receipt`, see receipt-print.tsx) goes on paper. Its width follows
+ * Settings › Receipts › Paper size: 58mm roll (48mm printable), 80mm roll
+ * (72mm printable) or A4 (a 130mm-wide receipt at the top of the page).
+ */
+#print-receipt {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body > *:not(#print-receipt) {
+    display: none !important;
+  }
+  #print-receipt {
+    display: block !important;
+    color: #000;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  .print-receipt-paper {
+    width: 72mm;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5mm;
+  }
+  .print-receipt-paper[data-paper="58"] {
+    width: 48mm;
+    font-size: 8.5pt;
+    gap: 1.5mm;
+  }
+  .print-receipt-paper .print-big {
+    font-size: 13pt;
+  }
+  .print-receipt-paper[data-paper="58"] .print-big {
+    font-size: 10.5pt;
+  }
+  .print-receipt-paper[data-paper="a4"] .print-big {
+    font-size: 15pt;
+  }
+  .print-receipt-paper[data-paper="58"] img {
+    width: 40px;
+    height: 40px;
+  }
+  .print-receipt-paper[data-paper="a4"] {
+    width: 130mm;
+    font-size: 11pt;
+    gap: 3.5mm;
+  }
+  .print-receipt-paper[data-paper="a4"] img {
+    width: 72px;
+    height: 72px;
+  }
+  .print-receipt-paper hr {
+    border: 0;
+    border-top: 1px dashed #000;
+    margin: 0;
+  }
+}
