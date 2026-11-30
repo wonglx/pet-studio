@@ -2,6 +2,7 @@
 
 import { useRef } from "react"
 
+import { PetAvatar } from "@/components/pets/pet-avatar"
 import type { Booking, RoomRow } from "@/lib/bookings"
 import { barGeometry, nowPct, stayLabel, stayLook } from "@/lib/hotel"
 import { SIZE_LABEL } from "@/lib/pets"
@@ -33,7 +34,8 @@ const DASHED_BORDER: Record<TagColor, string> = {
 /**
  * Pet Hotel timeline (lash-app calendar style): one card, day name pills across the
  * top (today filled with the accent), one row per room with dashed lines, rounded stay
- * blocks with a 5px left border in the colour tag, today tinted, accent now-line.
+ * blocks with a 5px left border in the colour tag (pet avatar + name), today outlined,
+ * a thin soft-orange now line under the bars. Empty days are blank; tap one to book it.
  * Swipe left/right to change week.
  * `compact` = phone: short room codes and bars with the pet name only.
  */
@@ -55,7 +57,8 @@ export function RoomTimeline({
   now: Date
   compact?: boolean
   onOpen: (b: Booking) => void
-  onEmpty: (room: RoomRow) => void
+  /** Tap an empty day in a room: start a booking for that room from that day */
+  onEmpty: (room: RoomRow, date: string) => void
   /** -1 = previous week, +1 = next week */
   onSwipe: (direction: -1 | 1) => void
 }) {
@@ -77,7 +80,7 @@ export function RoomTimeline({
         if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(e.clientY - s.y)) onSwipe(dx < 0 ? 1 : -1)
       }}
     >
-      <div className="grid" style={{ gridTemplateColumns: `${compact ? 40 : 112}px 1fr` }}>
+      <div className="grid" style={{ gridTemplateColumns: `${compact ? 44 : 112}px 1fr` }}>
         {/* Header: day pills like the lash app's staff columns; today = accent pill */}
         <div />
         <div className="grid grid-cols-7 gap-1 pb-2 md:gap-1.5">
@@ -109,8 +112,8 @@ export function RoomTimeline({
         <div>
           {rooms.map((r) => (
             <div key={r.id} className="flex flex-col justify-center border-t border-dashed border-border px-2 md:px-3" style={{ height: rowH }}>
-              <span className="text-[15px] font-bold">{r.code}</span>
-              {!compact ? <span className="truncate text-[12px] text-muted-foreground">{r.room_type.label}</span> : null}
+              <span className="text-[15px] leading-5 font-bold">{r.code}</span>
+              <span className={cn("truncate text-muted-foreground", compact ? "text-[10px] leading-3" : "text-[12px]")}>{r.room_type.label}</span>
             </div>
           ))}
         </div>
@@ -119,7 +122,7 @@ export function RoomTimeline({
         <div className="relative">
           <div className="pointer-events-none absolute inset-0 grid grid-cols-7">
             {days.map((d, i) => (
-              <div key={d} className={cn("border-l border-dashed border-line-soft first:border-l-0", i === todayIndex && "rounded-[10px] bg-today")} />
+              <div key={d} className={cn("border-l border-dashed border-line-soft first:border-l-0", i === todayIndex && "rounded-[10px] ring-1 ring-line-strong ring-inset")} />
             ))}
           </div>
 
@@ -128,7 +131,7 @@ export function RoomTimeline({
             <div
               aria-hidden
               data-testid="now-line"
-              className="pointer-events-none absolute top-0 bottom-0 w-0.5 -translate-x-1/2 bg-highlight"
+              className="pointer-events-none absolute top-0 bottom-0 w-[1.5px] -translate-x-1/2 bg-highlight/50"
               style={{ left: `${now_}%` }}
             />
           ) : null}
@@ -140,17 +143,23 @@ export function RoomTimeline({
               .filter((x) => x.g)
             return (
               <div key={r.id} className="relative border-t border-dashed border-border" style={{ height: rowH }}>
-                {mine.length === 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => onEmpty(r)}
-                    className="absolute inset-1.5 flex items-center rounded-[14px] px-3 text-left text-[13px] text-muted-foreground"
-                  >
-                    {compact ? "Empty" : `Empty · tap to check a pet in`}
-                    <span className="sr-only"> (room {r.code}, {SIZE_LABEL[r.room_type.code]})</span>
-                  </button>
-                ) : (
-                  mine.map(({ s, g }) => {
+                {/* Empty days: blank, tap one to check a pet in from that day */}
+                <div className="absolute inset-0 grid grid-cols-7">
+                  {days.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => onEmpty(r, d < today ? today : d)}
+                      className="keep-bg group m-1 flex items-center justify-center rounded-[10px] text-line-strong transition-colors hover:bg-accent active:bg-accent"
+                    >
+                      <span className="text-[18px] leading-none opacity-0 group-hover:opacity-100 group-active:opacity-100">+</span>
+                      <span className="sr-only">
+                        Check a pet in to room {r.code} ({SIZE_LABEL[r.room_type.code]}) on {d}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {mine.map(({ s, g }) => {
                     const look = stayLook(s, now)
                     const color: TagColor = look === "done" || look === "cancelled" ? "grey" : (s.tag_color ?? s.pet.avatar_color)
                     return (
@@ -160,8 +169,8 @@ export function RoomTimeline({
                         onClick={() => onOpen(s)}
                         aria-label={`${s.pet.name}, room ${r.code}, ${stayLabel(s)}`}
                         className={cn(
-                          "absolute flex flex-col justify-center gap-px overflow-hidden border text-left",
-                          compact ? "top-1.5 bottom-1.5 px-1.5" : "top-2 bottom-2 px-3",
+                          "@container absolute flex flex-col justify-center gap-px overflow-hidden border text-left",
+                          compact ? "top-1.5 bottom-1.5 px-1" : "top-2 bottom-2 px-2.5",
                           g!.cutStart ? "rounded-l-none" : "rounded-l-[14px] border-l-[5px]",
                           g!.cutEnd ? "rounded-r-none" : "rounded-r-[14px]",
                           look === "future"
@@ -172,9 +181,18 @@ export function RoomTimeline({
                         style={{ left: `calc(${g!.leftPct}% + 1px)`, width: `calc(${g!.widthPct}% - 2px)` }}
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
+                          <PetAvatar
+                            name={s.pet.name}
+                            icon={s.pet.avatar_icon}
+                            color={s.pet.avatar_color}
+                            size={compact ? 22 : 26}
+                            className={cn("bg-card @max-[68px]:hidden", look === "done" && "opacity-60")}
+                          />
+                          {/* Very short bars: just the first letter */}
+                          <span className="hidden text-[12px] font-bold @max-[34px]:inline">{Array.from(s.pet.name)[0]}</span>
                           <span
                             className={cn(
-                              "truncate font-bold",
+                              "truncate font-bold @max-[34px]:hidden",
                               compact ? "text-[12px]" : "text-[14px]",
                               look === "done" && "text-muted-foreground",
                               look === "cancelled" && "line-through"
@@ -183,11 +201,10 @@ export function RoomTimeline({
                             {s.pet.name}
                           </span>
                         </span>
-                        {!compact ? <span className="truncate text-[12px] text-muted-foreground">{stayLabel(s)}</span> : null}
+                        {!compact ? <span className="truncate text-[12px] text-muted-foreground @max-[120px]:hidden">{stayLabel(s)}</span> : null}
                       </button>
                     )
-                  })
-                )}
+                  })}
               </div>
             )
           })}
@@ -212,8 +229,9 @@ export function TimelineLegend() {
         <span className="h-3.5 w-6 rounded border-l-[3px] border-tag-grey-strong bg-tag-grey" /> Checked out
       </span>
       <span className="flex items-center gap-2">
-        <span className="h-3.5 w-0.5 bg-highlight" /> Now
+        <span className="h-3.5 w-[1.5px] bg-highlight/60" /> Now
       </span>
+      <span>Tap an empty day to check a pet in</span>
     </div>
   )
 }
