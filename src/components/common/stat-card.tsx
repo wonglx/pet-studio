@@ -12,7 +12,7 @@ export function StatCard({
   value: React.ReactNode
   /** Tailwind background class for the dot, e.g. "bg-success" */
   dotClass?: string
-  /** Pastel card fill, e.g. "bg-tag-pink" (candy theme stat cards). Default: white card. */
+  /** Soft card fill, e.g. "bg-tag-mint" (Home / Pet Hotel stat cards). Default: plain card. */
   fillClass?: string
   className?: string
 }) {

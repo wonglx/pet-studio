@@ -13,7 +13,7 @@ type PinPadProps = {
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const
 
-/** 4 dots + a big round number pad. Keys fill berry pink while pressed; wrong PIN = dots shake and clear. */
+/** 4 dots + a big round number pad. Keys fill caramel while pressed; wrong PIN = dots shake and clear. */
 export function PinPad({ onComplete, disabled = false }: PinPadProps) {
   const [pin, setPin] = useState("")
   const [checking, setChecking] = useState(false)

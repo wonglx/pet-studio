@@ -4,9 +4,9 @@
 
 /*
  * Design tokens — Joey's Pet Studio (see CLAUDE.md section 3).
- * Candy on recycled paper: warm off-white paper background with a faint grain and speckles,
- * off-white cards with a soft shadow, dark brown text, soft macaron
- * pastels (pink, lavender, peach, mint, lemon, sky) and one berry-pink accent.
+ * Caramel on recycled paper: warm off-white paper background with a faint grain and speckles,
+ * off-white cards with a soft shadow, dark brown text, quiet earth-tone tags
+ * (clay, sand, wheat, sage, dusty blue, heather) and one caramel (kraft-bag) accent.
  *
  * How the CLAUDE.md token names map to Tailwind classes:
  *   bg          #F2EEE7  -> bg-background   (page background; body also gets the paper grain, see bottom)
@@ -15,10 +15,10 @@
  *   line-strong #D9D1C4  -> border-line-strong / text-line-strong (dashed "add" borders, chevrons, empty PIN dots, paws)
  *   text        #3A2F2A  -> text-foreground
  *   muted       #736659  -> text-muted-foreground
- *   accent      #B83A6E  -> bg-primary / text-primary (hover #9C2D5B -> bg-primary-hover)
- *   accent-soft #FDE6EF  -> bg-accent (with text-accent-foreground = #A3375F)
- *   today-col   #FFF0F5  -> bg-today
- *   success     #5ECFA5  -> bg-success (switches, dots); green text: text-success-ink #2A7152
+ *   accent      #8E6238  -> bg-primary / text-primary (hover #74502D -> bg-primary-hover)
+ *   accent-soft #EFE3D3  -> bg-accent (with text-accent-foreground = #6E4B2A)
+ *   today-col   #F7F0E6  -> bg-today
+ *   success     #8FA586  -> bg-success (switches, dots); green text: text-success-ink #435A40
  *   danger      #FDECEA / #B4322A -> bg-danger-soft / text-danger
  *   warn        #FFF4D6 / #8A5A12 -> bg-warn-soft / text-warn
  *   Cancel button red #B3261E -> bg-destructive
@@ -52,31 +52,31 @@
   --color-line-soft: #f1ede6;
   --color-line-strong: #d9d1c4;
   --color-switch-off: #e6e0d6;
-  --color-primary-hover: #9c2d5b;
-  --color-success-ink: #2a7152;
+  --color-primary-hover: #74502d;
+  --color-success-ink: #435a40;
   --color-danger-soft-hover: #fadad6;
-  --color-today: #fff0f5;
-  --color-success: #5ecfa5;
+  --color-today: #f7f0e6;
+  --color-success: #8fa586;
   --color-danger: #b4322a;
   --color-danger-soft: #fdecea;
   --color-warn: #8a5a12;
   --color-warn-soft: #fff4d6;
 
   /* Colour tags: soft fill + strong (dot / left border) */
-  --color-tag-pink: #ffe3ec;
-  --color-tag-pink-strong: #f48fb1;
-  --color-tag-peach: #ffe9da;
-  --color-tag-peach-strong: #ffab76;
-  --color-tag-yellow: #fff4c7;
-  --color-tag-yellow-strong: #f2c94c;
-  --color-tag-mint: #ddf6ec;
-  --color-tag-mint-strong: #5ecfa5;
-  --color-tag-sky: #ddeeff;
-  --color-tag-sky-strong: #6fb1f0;
-  --color-tag-lavender: #ede5ff;
-  --color-tag-lavender-strong: #a98bf5;
-  --color-tag-grey: #f2eef4;
-  --color-tag-grey-strong: #b9b0c0;
+  --color-tag-pink: #f0e2dc;
+  --color-tag-pink-strong: #c99a8a;
+  --color-tag-peach: #f2e4d6;
+  --color-tag-peach-strong: #d3a07a;
+  --color-tag-yellow: #f3ebd3;
+  --color-tag-yellow-strong: #ccae62;
+  --color-tag-mint: #e3e9dd;
+  --color-tag-mint-strong: #8fa586;
+  --color-tag-sky: #e2e8ee;
+  --color-tag-sky-strong: #8aa0b5;
+  --color-tag-lavender: #e8e3ec;
+  --color-tag-lavender-strong: #a596b5;
+  --color-tag-grey: #ece8e2;
+  --color-tag-grey-strong: #b3aba0;
 
   /* Fonts: Inter, then Noto Sans SC for Chinese names */
   --font-sans: var(--font-inter), var(--font-noto-sc), system-ui, sans-serif;
@@ -118,18 +118,18 @@
   --card-foreground: #3a2f2a;
   --popover: #fbfaf7;
   --popover-foreground: #3a2f2a;
-  --primary: #b83a6e;
+  --primary: #8e6238;
   --primary-foreground: #ffffff;
   --secondary: #eeeae3;
   --secondary-foreground: #3a2f2a;
   --muted: #eeeae3;
   --muted-foreground: #736659;
-  --accent: #fde6ef;
-  --accent-foreground: #a3375f;
+  --accent: #efe3d3;
+  --accent-foreground: #6e4b2a;
   --destructive: #b3261e;
   --border: #e8e2d8;
   --input: #e2dbcf;
-  --ring: #b83a6e;
+  --ring: #8e6238;
 }
 
 /* Section labels: 12px, bold, uppercase, spaced, grey */
@@ -161,11 +161,11 @@
 
 /*
  * Hover and press feedback (like the lash app): anything you can tap turns
- * soft pink (things with an outline also get a berry edge) when the pointer is over it (iPad with trackpad,
+ * soft caramel (things with an outline also get a caramel edge) when the pointer is over it (iPad with trackpad,
  * computer) and while a finger is on it (iPad / iPhone).
  * Unlayered, so it wins over the Tailwind hover classes.
- * Left alone: filled buttons (berry, red, green), switches, things that are
- * already selected, and colour-tag blocks (those get a berry ring instead).
+ * Left alone: filled buttons (caramel, red, green), switches, things that are
+ * already selected, and colour-tag blocks (those get a caramel ring instead).
  * Add the class `keep-bg` to opt anything else out.
  */
 :is(a[href], button, [role="button"]):not(:disabled) {
@@ -204,7 +204,7 @@
   background-color: var(--color-accent);
   color: var(--color-accent-foreground);
 }
-/* Only things with a full outline get the berry edge (row dividers stay quiet). */
+/* Only things with a full outline get the caramel edge (row dividers stay quiet). */
 @media (hover: hover) {
   :is(a[href], button, [role="button"])[class~="border"]:not(.bg-primary, [data-variant="default"], [class*="bg-tag-"], [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"], .pin-key, .keep-bg, :disabled):hover {
     border-color: var(--color-primary);
@@ -224,7 +224,7 @@
   box-shadow: 0 0 0 2px var(--color-primary);
 }
 
-/* PIN pad: round keys fill berry pink while pressed, dots pop in, shake on a wrong PIN */
+/* PIN pad: round keys fill caramel while pressed, dots pop in, shake on a wrong PIN */
 .pin-key:is(button):not(:disabled):active {
   background-color: var(--color-primary);
   border-color: var(--color-primary);

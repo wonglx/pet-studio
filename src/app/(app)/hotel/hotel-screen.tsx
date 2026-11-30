@@ -112,10 +112,10 @@ export function HotelScreen() {
 
       {/* Stats: 4 on iPad, 3 on phone */}
       <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
-        <StatCard label="Rooms" value={stats?.rooms ?? "–"} dotClass="bg-primary" fillClass="bg-tag-pink" className="max-md:hidden" />
-        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-lavender-strong" fillClass="bg-tag-lavender" />
-        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-peach-strong" fillClass="bg-tag-peach" />
-        <StatCard label="Empty" value={stats?.empty ?? "–"} dotClass="bg-success" fillClass="bg-tag-mint" />
+        <StatCard label="Rooms" value={stats?.rooms ?? "–"} dotClass="bg-primary" fillClass="bg-accent" className="max-md:hidden" />
+        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-mint-strong" fillClass="bg-tag-mint" />
+        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-sky-strong" fillClass="bg-tag-sky" />
+        <StatCard label="Empty" value={stats?.empty ?? "–"} dotClass="bg-tag-pink-strong" fillClass="bg-tag-pink" />
       </div>
 
       {/* Week navigation */}

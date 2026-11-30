@@ -42,16 +42,17 @@ Rules:
 
 ## 3. Design system (match exactly)
 
-Style: **candy** (the owner chose it): sweet, soft and comfortable. Off-white cards with a soft shadow on a warm **recycled-paper background** (faint grain and speckles,
-drawn with an inline SVG in `globals.css`, no image file), dark brown text, soft macaron pastels (pink, lavender, peach, mint, lemon, sky), **one berry-pink accent**,
-fine 1px hairline borders, lots of white space, no gradients, no heavy shadows. Stat cards on Home and Pet Hotel
-are pastel-filled (pink, lavender, peach, mint; `StatCard fillClass`). A few small paw prints are welcome as
-decoration (🐾 after the Home greeting, a light `PawPrint` icon in empty states and empty room tiles); no other emoji.
+Style: **caramel on recycled paper** (the owner chose it; calm, warm, a little MUJI). Off-white cards with a soft
+shadow on a warm **recycled-paper background** (faint grain and speckles, drawn with an inline SVG in `globals.css`,
+no image file), dark brown text, quiet earth-tone colours, **one caramel (kraft-bag) accent**, fine 1px hairline borders,
+lots of white space, no gradients, no heavy shadows, no bright candy colours. Stat cards on Home and Pet Hotel are softly
+filled (caramel, sage, dusty blue, clay; `StatCard fillClass`). A few small paw prints are welcome as decoration
+(🐾 after the Home greeting, a light `PawPrint` icon in empty states and empty room tiles); no other emoji.
 
-Interaction (same as the lash app): anything tappable turns soft pink (`accent-soft`) on hover and while
-pressed, and things with a full outline also get a berry edge (rules in `globals.css`, add `keep-bg` to opt out).
-Filled berry buttons darken to `#9C2D5B` and have a soft pink shadow. Colour-tag blocks get a berry ring instead.
-PIN keys are round (76px), fill berry pink while pressed; dots pop in and shake red on a wrong PIN.
+Interaction (same as the lash app): anything tappable turns soft caramel (`accent-soft`) on hover and while
+pressed, and things with a full outline also get a caramel edge (rules in `globals.css`, add `keep-bg` to opt out).
+Filled caramel buttons darken to `#74502D` and have a soft shadow. Colour-tag blocks get a caramel ring instead.
+PIN keys are round (76px), fill caramel while pressed; dots pop in and shake red on a wrong PIN.
 
 ### Colours
 | Token | Value | Use |
@@ -62,23 +63,23 @@ PIN keys are round (76px), fill berry pink while pressed; dots pop in and shake 
 | `line-strong` | `#D9D1C4` | Dashed "add"/"empty" borders, chevrons, empty PIN dots, paw prints |
 | `text` | `#3A2F2A` | Main text (dark brown) |
 | `muted` | `#736659` | Secondary text, labels |
-| `accent` | `#B83A6E` | Primary buttons, selected states, links, "now" line (hover `#9C2D5B`) |
-| `accent-soft` | `#FDE6EF` | Selected nav item, selected chips, hover/press background (text on it `#A3375F`) |
-| `today-col` | `#FFF0F5` | Today column on timelines |
-| `success` | `#5ECFA5` | Switches, "free" dots (green text: `#2A7152`) |
+| `accent` | `#8E6238` | Primary buttons, selected states, links, "now" line (hover `#74502D`) |
+| `accent-soft` | `#EFE3D3` | Selected nav item, selected chips, hover/press background (text on it `#6E4B2A`) |
+| `today-col` | `#F7F0E6` | Today column on timelines |
+| `success` | `#8FA586` | Switches, "free" dots (green text: `#435A40`) |
 | `danger-bg / danger` | `#FDECEA` / `#B4322A` | Allergy and warning tags |
 | `warn-bg / warn` | `#FFF4D6` / `#8A5A12` | Soft warnings |
 
 **Colour tags** (staff pick one per booking; shown on calendar & hotel timeline):
 | Tag | Soft fill | Strong (dot/border) |
 |---|---|---|
-| pink | `#FFE3EC` | `#F48FB1` |
-| peach | `#FFE9DA` | `#FFAB76` |
-| yellow | `#FFF4C7` | `#F2C94C` |
-| mint | `#DDF6EC` | `#5ECFA5` |
-| sky | `#DDEEFF` | `#6FB1F0` |
-| lavender | `#EDE5FF` | `#A98BF5` |
-| grey | `#F2EEF4` | `#B9B0C0` (also used for checked-out stays) |
+| pink (clay) | `#F0E2DC` | `#C99A8A` |
+| peach (sand) | `#F2E4D6` | `#D3A07A` |
+| yellow (wheat) | `#F3EBD3` | `#CCAE62` |
+| mint (sage) | `#E3E9DD` | `#8FA586` |
+| sky (dusty blue) | `#E2E8EE` | `#8AA0B5` |
+| lavender (heather) | `#E8E3EC` | `#A596B5` |
+| grey | `#ECE8E2` | `#B3ABA0` (also used for checked-out stays) |
 
 Text on any tag fill is always `text` (`#3A2F2A`). Keep contrast ≥ 4.5:1.
 
@@ -94,7 +95,7 @@ Text on any tag fill is always `text` (`#3A2F2A`). Keep contrast ≥ 4.5:1.
 ### Layout
 - Designed for iPad landscape (1180 × 820 CSS px) — must also work on larger iPads.
 - Left **sidebar** 220px, card colour, right border. Top: round shop logo (84px) + "Joey's Pet Studio" + "Pet Boarding · Bath".
-- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + bold berry text, other icons muted):
+- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + bold caramel text, other icons muted):
   **Home · Bookings · Pet Hotel · Customers · Checkout · Settings**
 - "New Booking" primary button always at the top-right of Home, Bookings and Pet Hotel.
 
@@ -113,7 +114,7 @@ Pets never have uploaded photos — this keeps the app simple and free (no file 
 ### Phone layout (same app, responsive)
 One codebase for iPad and iPhone. Below 768px wide:
 - Sidebar becomes a **bottom tab bar** (Home · Bookings · Hotel · Customers · Checkout), 82px, icons + labels. Settings opens from the Home header.
-- Header: page title + round berry "+" (New Booking); Lock and Settings are round outlined buttons next to it on Home.
+- Header: page title + round caramel "+" (New Booking); Lock and Settings are round outlined buttons next to it on Home.
 - Home: 4 small stat cards (2×2), Today list, Hotel rooms as 4×2 mini tiles.
 - Bookings: week strip, staff segmented control (All / each staff), vertical list of booking cards (time left, staff tag on card).
 - Pet Hotel: 3 stat cards, compact 7-day timeline (room code + bars with pet name only, today column + now line), then "Today's check-ins & outs" list.
@@ -137,7 +138,7 @@ Design mockups exist for every screen below — follow their layout.
 - Right card: hotel rooms as small tiles (room code + pet name, or dashed "Empty"). "Timeline ›".
 
 ### 4.3 Bookings (calendar)
-- Week strip (Mon–Sun, selected day = berry pink). Day / Week / Month toggle (Day view first).
+- Week strip (Mon–Sun, selected day = caramel). Day / Week / Month toggle (Day view first).
 - **Day view**: one column per staff member + "Unassigned"; time axis 10:00–18:00 (from opening hours); booking cards
   placed by start/end time, coloured by colour tag (soft fill + 6px left border in strong colour), showing pet, breed · service,
   status (Confirmed · Reminder sent / Pending / In progress / Done).
@@ -146,11 +147,11 @@ Design mockups exist for every screen below — follow their layout.
 
 ### 4.4 Pet Hotel (timeline)
 - 4 stat cards: Rooms · Staying tonight · Check-outs today · Empty.
-- Grid: one row per room (code + room type), 7 day columns (header shows weekday + date; today = berry pill).
+- Grid: one row per room (code + room type), 7 day columns (header shows weekday + date; today = caramel pill).
 - Each stay is a bar from check-in to check-out time (half-day offsets), coloured by its colour tag:
   dot + pet name, then `26/11 – 30/11 · 4 nights`. Future bookings = white bar with dashed border.
   Checked-out = grey. Empty row shows "Empty · tap to check a pet in".
-- Today column tinted `today-col`, plus a 2px berry **now line** at the current time (moves live).
+- Today column tinted `today-col`, plus a 2px caramel **now line** at the current time (moves live).
 - Legend at the bottom. Swipe/arrows to move weeks.
 
 ### 4.5 New Booking (large modal, 3 columns)
@@ -175,7 +176,7 @@ Design mockups exist for every screen below — follow their layout.
 - No vaccine section.
 
 ### 4.7 Checkout
-- Left: size toggle (Small / Medium / Large), category chips (Bath · Hotel · Add-ons · Products), item cards grid (tap to add, berry check when added).
+- Left: size toggle (Small / Medium / Large), category chips (Bath · Hotel · Add-ons · Products), item cards grid (tap to add, caramel check when added).
 - Right: bill — customer, line items (remove ×), Subtotal, member discount, **Total**,
   payment method 2×2: **Cash · Card · DuitNow QR · Touch 'n Go**, big **Charge RM …** button; after payment the receipt has a **Send receipt on WhatsApp** button.
 - Phase 1: payment is recorded manually (staff confirm the customer paid). No payment gateway yet.
