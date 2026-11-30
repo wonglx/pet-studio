@@ -192,6 +192,18 @@ Design mockups exist for every screen below — follow their layout.
 - Checkout's size row is Small · Medium · Large · **Other services** (no "Cat"); other services are a
   service kind managed in Settings › Services & Prices.
 
+### 4.10 Refunds and credit notes — added on request
+- Rule (also how LHDN e-Invoice works): an invoice is **never changed, deleted or renumbered**. A refund is a
+  separate **credit note** with its own number (`CN-000001`) that points at the invoice (`INV-000001`).
+- Every invoice gets an `invoice_no` automatically (gapless running number, shown on the receipt).
+- Checkout › **Past receipts**: find a receipt by number, name or phone; open it to resend or refund.
+- **Refund** (owner only) on a receipt: choose items and how many, or "Amount only"; reason chips
+  (Not happy with service · Product returned · Charged too much · Changed mind · Other); how the money goes back
+  (Cash · Card · DuitNow QR · Touch 'n Go); note; "Put returned products back in stock" switch.
+- Item refunds give back what the customer paid (member discount taken off). Never more than was paid, per item and in total.
+- The receipt then shows "Partly refunded" / "Refunded", the credit notes and the amount after refunds.
+  The credit note can be sent on WhatsApp (template "Refund (credit note)"). Total spent on the Owner card subtracts refunds.
+
 ## 5. Data model (Supabase / Postgres)
 
 Use English codes for all fixed values; the UI shows the labels.
@@ -210,9 +222,12 @@ bookings(id, pet_id, customer_id, kind['bath','hotel'], staff_id nullable, room_
          tag_color, notes, whatsapp_reminder bool, reminder_sent_at, created_by, created_at,
          cancelled_at, cancelled_by→staff, cancel_reason['customer_asked','no_show','pet_unwell','shop_closed','other'], cancel_note)
 booking_addons(booking_id, service_id, price)
-invoices(id, booking_id nullable, customer_id, subtotal, discount, total, payment_method['cash','card','duitnow_qr','tng'],
+invoices(id, invoice_no 'INV-000001', booking_id nullable, customer_id, subtotal, discount, total, payment_method['cash','card','duitnow_qr','tng'],
          paid_at, created_by)
 invoice_lines(invoice_id, description, qty, unit_price, amount)
+credit_notes(id, credit_no 'CN-000001', invoice_id, customer_id, amount, refund_method, reason, note, restocked, refunded_at, created_by)
+credit_note_lines(credit_note_id, invoice_line_id nullable, line_no, description, qty, amount)
+document_numbers(kind['invoice','credit_note'], prefix, last_no)   -- gapless running numbers
 settings(key, value jsonb)   -- opening hours, default check-in/out times, reminder time, shop details
 message_log(id, booking_id, to_phone, template, status['queued','sent','failed'], error, sent_at)
 ```

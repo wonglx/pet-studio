@@ -70,11 +70,12 @@ export async function getCustomer(id: string): Promise<CustomerDetail | null> {
   return data as CustomerDetail | null
 }
 
-/** Total spent (all invoices) and number of no-shows, for the Owner card. */
+/** Total spent (all invoices minus refunds) and number of no-shows, for the Owner card. */
 export async function getCustomerStats(customerId: string): Promise<CustomerStats> {
   const supabase = getSupabase()
-  const [invoices, noShows] = await Promise.all([
+  const [invoices, refunds, noShows] = await Promise.all([
     supabase.from("invoices").select("total").eq("customer_id", customerId),
+    supabase.from("credit_notes").select("amount").eq("customer_id", customerId),
     supabase
       .from("bookings")
       .select("id", { count: "exact", head: true })
@@ -82,8 +83,11 @@ export async function getCustomerStats(customerId: string): Promise<CustomerStat
       .eq("cancel_reason", "no_show"),
   ])
   if (invoices.error) throw invoices.error
+  if (refunds.error) throw refunds.error
   if (noShows.error) throw noShows.error
-  const totalSpent = (invoices.data ?? []).reduce((sum, row) => sum + Number(row.total), 0)
+  // Refunds (credit notes) are taken off
+  const totalSpent =
+    (invoices.data ?? []).reduce((sum, row) => sum + Number(row.total), 0) - (refunds.data ?? []).reduce((sum, row) => sum + Number(row.amount), 0)
   return { totalSpent, noShows: noShows.count ?? 0 }
 }
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { ReceiptText, Undo2 } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -7,7 +8,11 @@ import { useEffect, useState } from "react"
 import { PetPicker } from "@/components/bookings/new-booking/pet-picker"
 import { BillCard, type BillCustomer } from "@/components/checkout/bill-card"
 import { ItemCatalog, type CatalogItem, type CheckoutSize } from "@/components/checkout/item-catalog"
+import { CreditNoteView } from "@/components/checkout/credit-note-view"
+import { PastReceiptsDialog } from "@/components/checkout/past-receipts-dialog"
 import { ReceiptView } from "@/components/checkout/receipt-view"
+import { RefundDialog } from "@/components/checkout/refund-dialog"
+import { useStaff } from "@/components/staff/staff-provider"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -35,7 +40,8 @@ import {
 import type { MemberLevel } from "@/lib/customers"
 import { ALL_METHODS_ON, getSetting, type PaymentMethodSettings, type ReceiptSettings } from "@/lib/settings"
 import { listAvailable } from "@/lib/stock"
-import { fillTemplate, receiptValues } from "@/lib/whatsapp"
+import { refundLeft } from "@/lib/refunds"
+import { creditNoteValues, fillTemplate, receiptValues } from "@/lib/whatsapp"
 import { WhatsAppSendButton } from "@/components/whatsapp/send-button"
 import { useMessageSetup } from "@/components/whatsapp/use-message-setup"
 import { klDate } from "@/lib/time"
@@ -115,6 +121,11 @@ export function CheckoutScreen() {
   const [error, setError] = useState<string | null>(null)
   const [receipt, setReceipt] = useState<{ invoice: Invoice; justPaid: boolean; pet: string } | null>(null)
   const messages = useMessageSetup()
+  const { isOwner } = useStaff()
+  const [pastOpen, setPastOpen] = useState(false)
+  const [refunding, setRefunding] = useState(false)
+  // A credit note of the receipt being shown
+  const [creditNoteId, setCreditNoteId] = useState<string | null>(null)
 
   useEffect(() => {
     Promise.all([
@@ -141,7 +152,10 @@ export function CheckoutScreen() {
     Promise.all([getBooking(bookingId), getBookingInvoice(bookingId)])
       .then(([b, paid]) => {
         if (cancelled || !b) return
-        if (paid) return setReceipt({ invoice: paid, justPaid: false, pet: b.pet.name })
+        if (paid) {
+          setCreditNoteId(null)
+          return setReceipt({ invoice: paid, justPaid: false, pet: b.pet.name })
+        }
         setBooking(b)
         setSize(checkoutSize(b.pet.size))
         setLines(linesFromBooking(b, setup))
@@ -189,7 +203,10 @@ export function CheckoutScreen() {
       const invoice = await getInvoice(id)
       setStockVersion((v) => v + 1)
       setConfirming(false)
-      if (invoice) setReceipt({ invoice, justPaid: true, pet: shownCustomer.petName ?? "" })
+      if (invoice) {
+        setCreditNoteId(null)
+        setReceipt({ invoice, justPaid: true, pet: shownCustomer.petName ?? "" })
+      }
     } catch (err) {
       setConfirming(false)
       setError(paymentErrorMessage(err as { code?: string; message?: string }))
@@ -198,7 +215,45 @@ export function CheckoutScreen() {
     }
   }
 
+  /** Open a past receipt (from "Past receipts"). */
+  async function openInvoice(id: string) {
+    setPastOpen(false)
+    setLoadError(null)
+    try {
+      const invoice = await getInvoice(id)
+      if (!invoice) return
+      setCreditNoteId(null)
+      setReceipt({ invoice, justPaid: false, pet: invoice.booking?.pet?.name ?? "" })
+    } catch (e) {
+      setLoadError((e as { message?: string })?.message ?? "unknown error")
+    }
+  }
+
+  /** After a refund: reload the invoice (with its new credit note) and show the credit note. */
+  async function refunded(creditNoteId: string) {
+    setRefunding(false)
+    setStockVersion((v) => v + 1)
+    if (!receipt) return
+    try {
+      const invoice = await getInvoice(receipt.invoice.id)
+      if (invoice) setReceipt({ ...receipt, invoice })
+      setCreditNoteId(creditNoteId)
+    } catch (e) {
+      setLoadError((e as { message?: string })?.message ?? "unknown error")
+    }
+  }
+
+  const pastReceiptsButton = (
+    <Button variant="secondary" onClick={() => setPastOpen(true)}>
+      <ReceiptText className="size-[18px]" strokeWidth={1.75} />
+      <span className="hidden sm:inline">Past receipts</span>
+      <span className="sr-only sm:hidden">Past receipts</span>
+    </Button>
+  )
+  const pastReceipts = <PastReceiptsDialog open={pastOpen} onOpenChange={setPastOpen} onOpen={openInvoice} />
+
   function startOver() {
+    setCreditNoteId(null)
     setReceipt(null)
     setSizeChosen(false)
     setBooking(null)
@@ -209,14 +264,56 @@ export function CheckoutScreen() {
     router.replace(pathname, { scroll: false })
   }
 
-  if (receipt) {
+  const creditNote = receipt && creditNoteId ? receipt.invoice.credit_notes.find((c) => c.id === creditNoteId) : undefined
+
+  if (receipt && creditNote) {
     return (
       <div className="flex flex-col gap-4">
-        <PageHeader title="Checkout" />
+        <PageHeader title="Checkout" actions={pastReceiptsButton} />
+        <CreditNoteView
+          creditNote={creditNote}
+          invoice={receipt.invoice}
+          actions={
+            <>
+              {messages ? (
+                <WhatsAppSendButton
+                  className="w-full sm:basis-full"
+                  phone={receipt.invoice.customer.phone_e164}
+                  text={fillTemplate(messages.templates.refund, creditNoteValues(creditNote, receipt.invoice, receipt.pet, messages.shop))}
+                >
+                  Send credit note on WhatsApp
+                </WhatsAppSendButton>
+              ) : null}
+              <Button variant="secondary" className="w-full sm:flex-1" onClick={() => setCreditNoteId(null)}>
+                Back to receipt {receipt.invoice.invoice_no}
+              </Button>
+              <Button className="w-full sm:flex-1" onClick={startOver}>
+                New checkout
+              </Button>
+            </>
+          }
+        />
+        {pastReceipts}
+      </div>
+    )
+  }
+
+  if (receipt) {
+    const canRefund = isOwner && refundLeft(receipt.invoice) > 0
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader title="Checkout" actions={pastReceiptsButton} />
+        {loadError ? (
+          <p className="rounded-lg bg-danger-soft px-3.5 py-3 text-[13px] text-danger">
+            Could not load. Check the internet connection and try again.
+            <span className="mt-1 block text-[12px] opacity-80">Details: {loadError}</span>
+          </p>
+        ) : null}
         <ReceiptView
           invoice={receipt.invoice}
           footer={receiptFooter}
-          note={receipt.justPaid ? undefined : "This booking is already paid."}
+          note={receipt.justPaid ? undefined : receipt.invoice.booking_id ? "This booking is already paid." : undefined}
+          onOpenCreditNote={setCreditNoteId}
           actions={
             <>
               {messages ? (
@@ -234,9 +331,17 @@ export function CheckoutScreen() {
               <Button asChild variant="secondary" className="w-full sm:flex-1">
                 <Link href="/bookings">Bookings</Link>
               </Button>
+              {canRefund ? (
+                <Button variant="ghost" className="w-full text-destructive sm:basis-full" onClick={() => setRefunding(true)}>
+                  <Undo2 className="size-[18px]" strokeWidth={1.75} />
+                  Refund
+                </Button>
+              ) : null}
             </>
           }
         />
+        <RefundDialog invoice={receipt.invoice} open={refunding} onOpenChange={setRefunding} onRefunded={refunded} />
+        {pastReceipts}
       </div>
     )
   }
@@ -246,7 +351,9 @@ export function CheckoutScreen() {
       <PageHeader
         title="Checkout"
         subtitle={booking ? `${booking.pet.name} · ${booking.kind === "hotel" ? "Hotel" : "Bath"} booking` : "Walk-in or product sale"}
+        actions={pastReceiptsButton}
       />
+      {pastReceipts}
 
       {loadError ? (
         <p className="rounded-lg bg-danger-soft px-3.5 py-3 text-[13px] text-danger">
