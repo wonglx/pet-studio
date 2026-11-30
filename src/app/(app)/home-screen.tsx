@@ -104,8 +104,8 @@ export function HomeScreen() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Bookings today" value={count ?? "–"} dotClass="bg-primary" fillClass="bg-accent" />
-        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-mint-strong" fillClass="bg-tag-mint" />
-        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-sky-strong" fillClass="bg-tag-sky" />
+        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-peach-strong" fillClass="bg-tag-peach" />
+        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-mint-strong" fillClass="bg-tag-mint" />
         <StatCard label="WhatsApp reminders sent" value={remindersSent ?? "–"} dotClass="bg-tag-pink-strong" fillClass="bg-tag-pink" />
       </div>
 

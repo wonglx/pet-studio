@@ -4,9 +4,9 @@
 
 /*
  * Design tokens — Joey's Pet Studio (see CLAUDE.md section 3).
- * Caramel on recycled paper: warm off-white paper background with a faint grain and speckles,
+ * Dusty blue on recycled paper: warm off-white paper background with a faint grain and speckles,
  * off-white cards with a soft shadow, dark brown text, quiet earth-tone tags
- * (clay, sand, wheat, sage, dusty blue, heather) and one caramel (kraft-bag) accent.
+ * (clay, sand, wheat, sage, dusty blue, heather) and one dusty-blue accent.
  *
  * How the CLAUDE.md token names map to Tailwind classes:
  *   bg          #F2EEE7  -> bg-background   (page background; body also gets the paper grain, see bottom)
@@ -15,9 +15,9 @@
  *   line-strong #D9D1C4  -> border-line-strong / text-line-strong (dashed "add" borders, chevrons, empty PIN dots, paws)
  *   text        #3A2F2A  -> text-foreground
  *   muted       #736659  -> text-muted-foreground
- *   accent      #8E6238  -> bg-primary / text-primary (hover #74502D -> bg-primary-hover)
- *   accent-soft #EFE3D3  -> bg-accent (with text-accent-foreground = #6E4B2A)
- *   today-col   #F7F0E6  -> bg-today
+ *   accent      #4D6680  -> bg-primary / text-primary (hover #3E5368 -> bg-primary-hover)
+ *   accent-soft #E2E8EE  -> bg-accent (with text-accent-foreground = #3B5269)
+ *   today-col   #EEF2F5  -> bg-today
  *   success     #8FA586  -> bg-success (switches, dots); green text: text-success-ink #435A40
  *   danger      #FDECEA / #B4322A -> bg-danger-soft / text-danger
  *   warn        #FFF4D6 / #8A5A12 -> bg-warn-soft / text-warn
@@ -52,10 +52,10 @@
   --color-line-soft: #f1ede6;
   --color-line-strong: #d9d1c4;
   --color-switch-off: #e6e0d6;
-  --color-primary-hover: #74502d;
+  --color-primary-hover: #3e5368;
   --color-success-ink: #435a40;
   --color-danger-soft-hover: #fadad6;
-  --color-today: #f7f0e6;
+  --color-today: #eef2f5;
   --color-success: #8fa586;
   --color-danger: #b4322a;
   --color-danger-soft: #fdecea;
@@ -118,18 +118,18 @@
   --card-foreground: #3a2f2a;
   --popover: #fbfaf7;
   --popover-foreground: #3a2f2a;
-  --primary: #8e6238;
+  --primary: #4d6680;
   --primary-foreground: #ffffff;
   --secondary: #eeeae3;
   --secondary-foreground: #3a2f2a;
   --muted: #eeeae3;
   --muted-foreground: #736659;
-  --accent: #efe3d3;
-  --accent-foreground: #6e4b2a;
+  --accent: #e2e8ee;
+  --accent-foreground: #3b5269;
   --destructive: #b3261e;
   --border: #e8e2d8;
   --input: #e2dbcf;
-  --ring: #8e6238;
+  --ring: #4d6680;
 }
 
 /* Section labels: 12px, bold, uppercase, spaced, grey */
@@ -161,11 +161,11 @@
 
 /*
  * Hover and press feedback (like the lash app): anything you can tap turns
- * soft caramel (things with an outline also get a caramel edge) when the pointer is over it (iPad with trackpad,
+ * soft blue (things with an outline also get a blue edge) when the pointer is over it (iPad with trackpad,
  * computer) and while a finger is on it (iPad / iPhone).
  * Unlayered, so it wins over the Tailwind hover classes.
- * Left alone: filled buttons (caramel, red, green), switches, things that are
- * already selected, and colour-tag blocks (those get a caramel ring instead).
+ * Left alone: filled buttons (blue, red, green), switches, things that are
+ * already selected, and colour-tag blocks (those get a blue ring instead).
  * Add the class `keep-bg` to opt anything else out.
  */
 :is(a[href], button, [role="button"]):not(:disabled) {
@@ -204,7 +204,7 @@
   background-color: var(--color-accent);
   color: var(--color-accent-foreground);
 }
-/* Only things with a full outline get the caramel edge (row dividers stay quiet). */
+/* Only things with a full outline get the blue edge (row dividers stay quiet). */
 @media (hover: hover) {
   :is(a[href], button, [role="button"])[class~="border"]:not(.bg-primary, [data-variant="default"], [class*="bg-tag-"], [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"], .pin-key, .keep-bg, :disabled):hover {
     border-color: var(--color-primary);
@@ -224,7 +224,7 @@
   box-shadow: 0 0 0 2px var(--color-primary);
 }
 
-/* PIN pad: round keys fill caramel while pressed, dots pop in, shake on a wrong PIN */
+/* PIN pad: round keys fill blue while pressed, dots pop in, shake on a wrong PIN */
 .pin-key:is(button):not(:disabled):active {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
