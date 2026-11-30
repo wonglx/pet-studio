@@ -11,6 +11,11 @@ import { receiptData, type ReceiptShop } from "@/lib/receipt"
 import { receiptImage } from "@/lib/receipt-image"
 import { getSetting, type ReceiptPaper, type ShopDetails } from "@/lib/settings"
 
+/** iPhone or iPad (iPadOS says "Macintosh" but has a touch screen). */
+function isIOS() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+}
+
 const DEFAULT_SHOP: ReceiptShop = { name: "Joey's Pet Studio", phone: "", address: "" }
 
 /**
@@ -59,10 +64,9 @@ export function ReceiptPrintShare({ invoice, footer, paper = "80" }: { invoice: 
   const file = from && from[0] === data && from[1] === shop && from[2] === footer ? made!.file : null
 
   function print() {
-    // Opened from the iPad / iPhone Home Screen, Safari ignores window.print().
-    // There the share sheet has a "Print" button, so open it with the receipt picture.
-    const homeScreenApp = (navigator as Navigator & { standalone?: boolean }).standalone === true
-    if (homeScreenApp && file && navigator.canShare?.({ files: [file] })) {
+    // On iPhone / iPad (above all the Home Screen app) Safari can ignore window.print().
+    // The share sheet always has a "Print" button, so open it with the receipt picture.
+    if (isIOS() && file && navigator.canShare?.({ files: [file] })) {
       setHint("Tap Print in the menu that opens.")
       void share()
       return
@@ -71,7 +75,10 @@ export function ReceiptPrintShare({ invoice, footer, paper = "80" }: { invoice: 
   }
 
   async function share() {
-    if (!file) return
+    if (!file) {
+      setHint("The receipt picture is still being made. Try again in a moment.")
+      return
+    }
     setError("")
     if (navigator.canShare?.({ files: [file] })) {
       try {
@@ -94,11 +101,11 @@ export function ReceiptPrintShare({ invoice, footer, paper = "80" }: { invoice: 
   return (
     <>
       <ReceiptPrintCopy data={data} shop={shop} footer={footer} paper={paper} />
-      <Button variant="secondary" className="w-full sm:flex-1" onClick={print} disabled={!file}>
+      <Button variant="secondary" className="w-full sm:flex-1" onClick={print}>
         <Printer className="size-[18px]" strokeWidth={1.75} />
         Print
       </Button>
-      <Button variant="secondary" className="w-full sm:flex-1" onClick={share} disabled={!file}>
+      <Button variant="secondary" className="w-full sm:flex-1" onClick={share}>
         <Share className="size-[18px]" strokeWidth={1.75} />
         Share
       </Button>
