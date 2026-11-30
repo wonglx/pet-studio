@@ -111,8 +111,8 @@ export function DayView({
               })}
               {nowMinutes != null && nowMinutes >= first && nowMinutes <= last ? (
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 z-20 flex items-center" style={{ top: y(nowMinutes) - 3 }}>
-                  <span className="size-1.5 rounded-full bg-primary" />
-                  <span className="h-0.5 flex-1 bg-primary" />
+                  <span className="size-1.5 rounded-full bg-highlight" />
+                  <span className="h-0.5 flex-1 bg-highlight" />
                 </div>
               ) : null}
             </div>
