@@ -4,13 +4,14 @@ import { useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 
 import type { ReceiptData, ReceiptShop } from "@/lib/receipt"
+import type { ReceiptPaper } from "@/lib/settings"
 
 /**
  * A plain black-and-white copy of the receipt that only shows up on paper.
- * It is 72mm wide, so it fits an 80mm receipt printer and sits neatly at the
- * top of an A4 page. `globals.css` hides everything else while printing.
+ * Its width follows Settings › Receipts › Paper size (58mm roll, 80mm roll or A4);
+ * see `globals.css`, which also hides everything else while printing.
  */
-export function ReceiptPrintCopy({ data, shop, footer }: { data: ReceiptData; shop: ReceiptShop; footer?: string }) {
+export function ReceiptPrintCopy({ data, shop, footer, paper = "80" }: { data: ReceiptData; shop: ReceiptShop; footer?: string; paper?: ReceiptPaper }) {
   // Only in the browser (the copy is put straight into <body>).
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -22,11 +23,13 @@ export function ReceiptPrintCopy({ data, shop, footer }: { data: ReceiptData; sh
   const row = "flex justify-between gap-3"
   return createPortal(
     <div id="print-receipt" aria-hidden>
-      <div className="print-receipt-paper">
+      {/* Page margins: small on a receipt roll, normal on A4 */}
+      <style>{`@media print { @page { ${paper === "a4" ? "size: A4; margin: 15mm;" : "margin: 2mm;"} } }`}</style>
+      <div className="print-receipt-paper" data-paper={paper}>
         <div className="flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={56} height={56} className="mb-1.5 rounded-full" />
-          <p className="text-[13pt] font-bold">{shop.name}</p>
+          <p className="print-big font-bold">{shop.name}</p>
           {shop.address ? <p className="whitespace-pre-line">{shop.address}</p> : null}
           {shop.phone ? <p>Tel / WhatsApp {shop.phone}</p> : null}
         </div>
@@ -64,7 +67,7 @@ export function ReceiptPrintCopy({ data, shop, footer }: { data: ReceiptData; sh
               <span>{s.amount}</span>
             </div>
           ))}
-          <div className={`${row} pt-1 text-[13pt] font-bold`}>
+          <div className={`${row} pt-1 print-big font-bold`}>
             <span>Total paid</span>
             <span>{data.total}</span>
           </div>

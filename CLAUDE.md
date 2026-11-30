@@ -193,13 +193,15 @@ Design mockups exist for every screen below — follow their layout.
   With a phone = `record_payment` finds that customer or saves a new one, so the receipt can go on WhatsApp.
   The Walk-in row is hidden from the Customers list.
 - **Print & Share** (added on request): every receipt has **Print** (iPad print sheet / AirPrint; only a plain
-  72mm-wide black-and-white copy goes on paper, so it suits an 80mm receipt printer or the top of an A4 page) and
+  black-and-white copy goes on paper; its width follows Settings › Receipts › **Paper size**: 58mm roll, 80mm roll
+  (default) or A4, saved as `paper` in settings key `receipt`) and
   **Share** (the share sheet with the receipt as a PNG picture: WhatsApp, AirDrop, Save Image; computers download it).
   Both use `receiptData()` in `src/lib/receipt.ts`, so they match the screen (walk-ins, discounts, refunds).
 
 ### 4.8 Settings (iPad Settings style)
 - Left menu in 3 grouped white cards, text + chevron only (**no coloured icons**):
   Shop details · Opening hours | Services & Prices · Hotel rooms · Staff & PIN | WhatsApp messages · Payment methods · Receipts · Data & backup.
+- Receipts: printing paper size (58mm roll · 80mm roll · A4) and the message at the bottom of receipts.
 - Services & Prices: Bath prices by size (Small 0–10 kg, Medium 10–25 kg, Large 25 kg+, Cat) with duration;
   Hotel price per night by room type; default check-in 15:00 / check-out 12:00; add-ons with prices. Save button.
   - Baths and Hotel room types can be **added, renamed, edited and switched on/off** (added on request).

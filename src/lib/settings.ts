@@ -9,7 +9,10 @@ export type ShopDetails = { name: string; tagline: string; phone_e164: string; a
 export type HotelTimes = { check_in: string; check_out: string }
 export type WhatsAppSettings = { reminder_send_time: string; reminder_days_before: number }
 export type MemberDiscounts = { vip: number; vvip: number }
-export type ReceiptSettings = { footer: string }
+/** Printed receipt width: 58mm or 80mm receipt printer roll, or A4 paper. */
+export type ReceiptPaper = "58" | "80" | "a4"
+export type ReceiptSettings = { footer: string; paper: ReceiptPaper }
+export const DEFAULT_RECEIPT: ReceiptSettings = { footer: "", paper: "80" }
 
 /** One row of the settings table, by key. */
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {

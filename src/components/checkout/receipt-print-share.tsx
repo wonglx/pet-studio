@@ -9,7 +9,7 @@ import type { Invoice } from "@/lib/checkout"
 import { formatPhone } from "@/lib/phone"
 import { receiptData, type ReceiptShop } from "@/lib/receipt"
 import { receiptImage } from "@/lib/receipt-image"
-import { getSetting, type ShopDetails } from "@/lib/settings"
+import { getSetting, type ReceiptPaper, type ShopDetails } from "@/lib/settings"
 
 const DEFAULT_SHOP: ReceiptShop = { name: "Joey's Pet Studio", phone: "", address: "" }
 
@@ -19,7 +19,7 @@ const DEFAULT_SHOP: ReceiptShop = { name: "Joey's Pet Studio", phone: "", addres
  * - Share: the share sheet with the receipt as a picture, so it can go to WhatsApp
  *   (also for walk-ins without a saved phone), AirDrop, Messages or Save Image.
  */
-export function ReceiptPrintShare({ invoice, footer }: { invoice: Invoice; footer?: string }) {
+export function ReceiptPrintShare({ invoice, footer, paper = "80" }: { invoice: Invoice; footer?: string; paper?: ReceiptPaper }) {
   const [shop, setShop] = useState<ReceiptShop>(DEFAULT_SHOP)
   // The picture, tagged with what it was made from, so an old one is never shared.
   const [made, setMade] = useState<{ from: unknown; file: File } | null>(null)
@@ -80,7 +80,7 @@ export function ReceiptPrintShare({ invoice, footer }: { invoice: Invoice; foote
 
   return (
     <>
-      <ReceiptPrintCopy data={data} shop={shop} footer={footer} />
+      <ReceiptPrintCopy data={data} shop={shop} footer={footer} paper={paper} />
       <Button variant="secondary" className="w-full sm:flex-1" onClick={() => window.print()}>
         <Printer className="size-[18px]" strokeWidth={1.75} />
         Print

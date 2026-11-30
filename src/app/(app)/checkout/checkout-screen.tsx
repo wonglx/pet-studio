@@ -42,7 +42,7 @@ import {
   type PaymentMethod,
 } from "@/lib/checkout"
 import type { MemberLevel } from "@/lib/customers"
-import { ALL_METHODS_ON, getSetting, type PaymentMethodSettings, type ReceiptSettings } from "@/lib/settings"
+import { ALL_METHODS_ON, DEFAULT_RECEIPT, getSetting, type PaymentMethodSettings, type ReceiptPaper, type ReceiptSettings } from "@/lib/settings"
 import { listAvailable } from "@/lib/stock"
 import { refundLeft } from "@/lib/refunds"
 import { creditNoteValues, fillTemplate, receiptValues } from "@/lib/whatsapp"
@@ -104,6 +104,7 @@ export function CheckoutScreen() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [enabledMethods, setEnabledMethods] = useState<PaymentMethodSettings>(ALL_METHODS_ON)
   const [receiptFooter, setReceiptFooter] = useState("")
+  const [receiptPaper, setReceiptPaper] = useState<ReceiptPaper>(DEFAULT_RECEIPT.paper)
   // Products in stock (sellable, not expired), refreshed after each payment
   const [stock, setStock] = useState<Map<string, number>>(new Map())
   const [stockVersion, setStockVersion] = useState(0)
@@ -144,7 +145,7 @@ export function CheckoutScreen() {
       getMemberDiscounts(),
       listPickPets(),
       getSetting<PaymentMethodSettings>("payment_methods", ALL_METHODS_ON),
-      getSetting<ReceiptSettings>("receipt", { footer: "" }),
+      getSetting<ReceiptSettings>("receipt", DEFAULT_RECEIPT),
     ])
       .then(([s, d, p, m, r]) => {
         setSetup(s)
@@ -152,6 +153,7 @@ export function CheckoutScreen() {
         setPets(p)
         setEnabledMethods(m)
         setReceiptFooter(r.footer)
+        setReceiptPaper(r.paper)
       })
       .catch((e: { message?: string }) => setLoadError(e?.message ?? "unknown error"))
   }, [])
@@ -349,7 +351,7 @@ export function CheckoutScreen() {
                   Send receipt on WhatsApp
                 </WhatsAppSendButton>
               ) : null}
-              <ReceiptPrintShare invoice={receipt.invoice} footer={receiptFooter} />
+              <ReceiptPrintShare invoice={receipt.invoice} footer={receiptFooter} paper={receiptPaper} />
               <Button className="w-full sm:flex-1" onClick={startOver}>
                 New checkout
               </Button>

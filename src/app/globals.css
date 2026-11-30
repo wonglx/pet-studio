@@ -254,16 +254,14 @@
 
 /*
  * Printing a receipt (Checkout › Print): only the plain receipt copy
- * (`#print-receipt`, see receipt-print.tsx) goes on paper. 72mm wide, so it fits
- * an 80mm receipt printer and sits at the top of an A4 page.
+ * (`#print-receipt`, see receipt-print.tsx) goes on paper. Its width follows
+ * Settings › Receipts › Paper size: 58mm roll (48mm printable), 80mm roll
+ * (72mm printable) or A4 (a 130mm-wide receipt at the top of the page).
  */
 #print-receipt {
   display: none;
 }
 @media print {
-  @page {
-    margin: 6mm;
-  }
   html,
   body {
     background: #fff !important;
@@ -285,6 +283,33 @@
     display: flex;
     flex-direction: column;
     gap: 2.5mm;
+  }
+  .print-receipt-paper[data-paper="58"] {
+    width: 48mm;
+    font-size: 8.5pt;
+    gap: 1.5mm;
+  }
+  .print-receipt-paper .print-big {
+    font-size: 13pt;
+  }
+  .print-receipt-paper[data-paper="58"] .print-big {
+    font-size: 10.5pt;
+  }
+  .print-receipt-paper[data-paper="a4"] .print-big {
+    font-size: 15pt;
+  }
+  .print-receipt-paper[data-paper="58"] img {
+    width: 40px;
+    height: 40px;
+  }
+  .print-receipt-paper[data-paper="a4"] {
+    width: 130mm;
+    font-size: 11pt;
+    gap: 3.5mm;
+  }
+  .print-receipt-paper[data-paper="a4"] img {
+    width: 72px;
+    height: 72px;
   }
   .print-receipt-paper hr {
     border: 0;
