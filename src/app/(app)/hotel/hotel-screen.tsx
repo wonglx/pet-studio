@@ -5,6 +5,7 @@ import { EmptyNote } from "@/components/common/empty-note"
 import { useEffect, useMemo, useState } from "react"
 
 import { BookingDetailsDialog } from "@/components/bookings/booking-details-dialog"
+import { cn } from "@/lib/utils"
 import { NewBookingDialog } from "@/components/bookings/new-booking/new-booking-dialog"
 import { StatCard } from "@/components/common/stat-card"
 import { RoomTimeline, TimelineLegend } from "@/components/hotel/room-timeline"
@@ -22,7 +23,8 @@ import { addDays, dayLabel, klDate, mondayOf, toIso } from "@/lib/time"
 function loadRange(monday: string, today: string): [string, string] {
   const thisMonday = mondayOf(today)
   const from = monday < thisMonday ? monday : thisMonday
-  const to = addDays(monday, 7) > addDays(today, 2) ? addDays(monday, 7) : addDays(today, 2)
+  // 14 days: the phone timeline shows two weeks
+  const to = addDays(monday, 14) > addDays(today, 2) ? addDays(monday, 14) : addDays(today, 2)
   return [from, to]
 }
 
@@ -88,6 +90,7 @@ export function HotelScreen() {
 
   const first = dayLabel(monday)
   const last = dayLabel(addDays(monday, 6))
+  const lastPhone = dayLabel(addDays(monday, 13))
   const timelineProps = {
     rooms: setup?.rooms ?? [],
     stays,
@@ -95,7 +98,7 @@ export function HotelScreen() {
     today,
     now,
     onOpen: setDetails,
-    onEmpty: (room: RoomRow) => setDialog({ room, date: monday > today ? monday : today }),
+    onEmpty: (room: RoomRow, date: string) => setDialog({ room, date }),
     onSwipe: (dir: -1 | 1) => setMonday((m) => addDays(m, dir * 7)),
   }
 
@@ -110,9 +113,24 @@ export function HotelScreen() {
         </p>
       ) : null}
 
-      {/* Stats: 4 on iPad, 3 on phone */}
-      <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
-        <StatCard label="Rooms" value={stats?.rooms ?? "–"} dotClass="bg-tag-lavender-strong" fillClass="bg-tag-lavender" className="max-md:hidden" />
+      {/* Stats: 4 cards on iPad, one compact row on phone */}
+      <div className="grid grid-cols-3 gap-2 md:hidden">
+        {[
+          { label: "Staying", value: stats?.stayingTonight, fill: "bg-tag-peach", dot: "bg-tag-peach-strong" },
+          { label: "Leaving", value: stats?.checkoutsToday, fill: "bg-tag-yellow", dot: "bg-tag-yellow-strong" },
+          { label: "Empty", value: stats?.empty, fill: "bg-tag-pink", dot: "bg-tag-pink-strong" },
+        ].map((x) => (
+          <div key={x.label} className={cn("flex items-center gap-2 rounded-xl px-3 py-2.5", x.fill)}>
+            <span className="text-[22px] leading-none font-bold tabular-nums">{x.value ?? "–"}</span>
+            <span className="flex min-w-0 items-center gap-1.5 text-[12px] leading-tight font-semibold">
+              <span className={cn("size-1.5 shrink-0 rounded-full", x.dot)} />
+              <span className="truncate">{x.label}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-4 gap-3 max-md:hidden">
+        <StatCard label="Rooms" value={stats?.rooms ?? "–"} dotClass="bg-tag-lavender-strong" fillClass="bg-tag-lavender" />
         <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-peach-strong" fillClass="bg-tag-peach" />
         <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-yellow-strong" fillClass="bg-tag-yellow" />
         <StatCard label="Empty" value={stats?.empty ?? "–"} dotClass="bg-tag-pink-strong" fillClass="bg-tag-pink" />
@@ -125,7 +143,13 @@ export function HotelScreen() {
             <ChevronLeft className="size-5" />
           </Button>
           <span className="min-w-[150px] text-center text-[15px] font-semibold">
-            {first.day} {first.month} – {last.day} {last.month}
+            {first.day} {first.month} –{" "}
+            <span className="md:hidden">
+              {lastPhone.day} {lastPhone.month}
+            </span>
+            <span className="max-md:hidden">
+              {last.day} {last.month}
+            </span>
           </span>
           <Button variant="ghost" size="icon" aria-label="Next week" onClick={() => setMonday(addDays(monday, 7))}>
             <ChevronRight className="size-5" />

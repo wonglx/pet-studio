@@ -14,13 +14,13 @@ export type Stay = {
 const ACTIVE: BookingStatus[] = ["pending", "confirmed", "in_progress"]
 
 /**
- * Bar position inside a 7-day week starting at `monday` (Malaysia time), as
+ * Bar position inside `dayCount` days (default a 7-day week) starting at `monday` (Malaysia time), as
  * percentages of the week's width. Stays that start before / end after the
  * week are cut at the edge (`cutStart` / `cutEnd`). Null if not in this week.
  */
-export function barGeometry(stay: Pick<Stay, "start_at" | "end_at">, monday: string) {
+export function barGeometry(stay: Pick<Stay, "start_at" | "end_at">, monday: string, dayCount = 7) {
   const weekStart = Date.parse(toIso(monday, "00:00"))
-  const weekEnd = Date.parse(toIso(addDays(monday, 7), "00:00"))
+  const weekEnd = Date.parse(toIso(addDays(monday, dayCount), "00:00"))
   const start = Date.parse(stay.start_at)
   const end = Date.parse(stay.end_at)
   if (end <= weekStart || start >= weekEnd) return null
@@ -36,9 +36,9 @@ export function barGeometry(stay: Pick<Stay, "start_at" | "end_at">, monday: str
 }
 
 /** Position of "now" in the week (percent), or null if now is not in this week. */
-export function nowPct(monday: string, now: Date = new Date()): number | null {
+export function nowPct(monday: string, now: Date = new Date(), dayCount = 7): number | null {
   const weekStart = Date.parse(toIso(monday, "00:00"))
-  const weekEnd = Date.parse(toIso(addDays(monday, 7), "00:00"))
+  const weekEnd = Date.parse(toIso(addDays(monday, dayCount), "00:00"))
   const t = now.getTime()
   if (t < weekStart || t >= weekEnd) return null
   return ((t - weekStart) / (weekEnd - weekStart)) * 100

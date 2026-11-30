@@ -61,18 +61,29 @@ export function DayView({
   const height = hours.length * HOUR_PX
   const y = (m: number) => ((Math.min(Math.max(m, first), last) - first) / 60) * HOUR_PX
 
+  const showNow = nowMinutes != null && nowMinutes >= first && nowMinutes <= last
+
   const columns: Column[] = staff.map((s) => ({ id: s.id, name: s.name }))
   if (columns.length === 0 || bookings.some((b) => b.staff_id === null)) columns.push({ id: null, name: "Unassigned" })
 
   return (
     <div className="flex gap-2.5 overflow-x-auto rounded-2xl border border-border bg-card p-3 md:px-4">
       {/* Hours */}
-      <div className="w-11 shrink-0 pt-[42px]">
+      <div className="relative w-11 shrink-0 pt-[42px]">
         {hours.map((m) => (
           <div key={m} className="-mt-[7px] text-[12px] text-muted-foreground tabular-nums" style={{ height: HOUR_PX }}>
             {hhmm(m)}
           </div>
         ))}
+        {showNow ? (
+          <span
+            aria-label={`Now ${hhmm(nowMinutes!)}`}
+            className="absolute left-0 z-10 rounded-md bg-highlight px-1 py-px text-[11px] font-bold text-white tabular-nums"
+            style={{ top: 42 + y(nowMinutes!) - 9 }}
+          >
+            {hhmm(nowMinutes!)}
+          </span>
+        ) : null}
       </div>
 
       {columns.map((c) => {
@@ -88,6 +99,13 @@ export function DayView({
               {hours.map((m, i) => (
                 <div key={m} className="absolute inset-x-0 border-t border-dashed border-border" style={{ top: i * HOUR_PX }} />
               ))}
+              {/* Now line: thin soft orange, under the bookings so it never hides a name */}
+              {showNow ? (
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 flex items-center" style={{ top: y(nowMinutes!) - 4 }}>
+                  <span className="size-2 rounded-full bg-highlight/80" />
+                  <span className="h-[1.5px] flex-1 bg-highlight/55" />
+                </div>
+              ) : null}
               {items.map((b) => {
                 const top = y(klMinutes(b.start_at)) + 3
                 const h = Math.max(y(klMinutes(b.end_at)) - y(klMinutes(b.start_at)) - 6, 36)
@@ -109,12 +127,6 @@ export function DayView({
                   />
                 )
               })}
-              {nowMinutes != null && nowMinutes >= first && nowMinutes <= last ? (
-                <div aria-hidden className="pointer-events-none absolute inset-x-0 z-20 flex items-center" style={{ top: y(nowMinutes) - 3 }}>
-                  <span className="size-1.5 rounded-full bg-highlight" />
-                  <span className="h-0.5 flex-1 bg-highlight" />
-                </div>
-              ) : null}
             </div>
           </div>
         )
