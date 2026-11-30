@@ -24,6 +24,7 @@ export function ReceiptPrintShare({ invoice, footer, paper = "80" }: { invoice: 
   // The picture, tagged with what it was made from, so an old one is never shared.
   const [made, setMade] = useState<{ from: unknown; file: File } | null>(null)
   const [error, setError] = useState("")
+  const [hint, setHint] = useState("")
   const data = useMemo(() => receiptData(invoice), [invoice])
 
   useEffect(() => {
@@ -57,6 +58,18 @@ export function ReceiptPrintShare({ invoice, footer, paper = "80" }: { invoice: 
   const from = made?.from as unknown[] | undefined
   const file = from && from[0] === data && from[1] === shop && from[2] === footer ? made!.file : null
 
+  function print() {
+    // Opened from the iPad / iPhone Home Screen, Safari ignores window.print().
+    // There the share sheet has a "Print" button, so open it with the receipt picture.
+    const homeScreenApp = (navigator as Navigator & { standalone?: boolean }).standalone === true
+    if (homeScreenApp && file && navigator.canShare?.({ files: [file] })) {
+      setHint("Tap Print in the menu that opens.")
+      void share()
+      return
+    }
+    window.print()
+  }
+
   async function share() {
     if (!file) return
     setError("")
@@ -81,7 +94,7 @@ export function ReceiptPrintShare({ invoice, footer, paper = "80" }: { invoice: 
   return (
     <>
       <ReceiptPrintCopy data={data} shop={shop} footer={footer} paper={paper} />
-      <Button variant="secondary" className="w-full sm:flex-1" onClick={() => window.print()}>
+      <Button variant="secondary" className="w-full sm:flex-1" onClick={print} disabled={!file}>
         <Printer className="size-[18px]" strokeWidth={1.75} />
         Print
       </Button>
@@ -89,6 +102,7 @@ export function ReceiptPrintShare({ invoice, footer, paper = "80" }: { invoice: 
         <Share className="size-[18px]" strokeWidth={1.75} />
         Share
       </Button>
+      {hint && !error ? <p className="w-full text-center text-[13px] text-muted-foreground sm:basis-full">{hint}</p> : null}
       {error ? <p className="w-full text-center text-[13px] text-danger sm:basis-full">{error}</p> : null}
     </>
   )
