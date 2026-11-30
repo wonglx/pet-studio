@@ -17,7 +17,7 @@ function Switch({
       className={cn(
         "peer relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full p-[2px] transition-colors outline-none",
         "after:absolute after:-inset-x-2 after:-inset-y-2",
-        "data-[state=checked]:bg-success data-[state=unchecked]:bg-[#E5E5EA]",
+        "data-[state=checked]:bg-success data-[state=unchecked]:bg-switch-off",
         "focus-visible:ring-3 focus-visible:ring-ring/40",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className

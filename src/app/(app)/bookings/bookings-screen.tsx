@@ -1,6 +1,7 @@
 "use client"
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { EmptyNote } from "@/components/common/empty-note"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { BookingCard } from "@/components/bookings/booking-card"
@@ -222,7 +223,7 @@ export function BookingsScreen() {
         {!bookings ? (
           <p className="text-[14px] text-muted-foreground">Loading…</p>
         ) : phoneList.length === 0 ? (
-          <p className="rounded-xl border border-border bg-card p-5 text-[14px] text-muted-foreground">No bookings on this day.</p>
+          <EmptyNote className="rounded-xl border border-border bg-card p-5">No bookings on this day.</EmptyNote>
         ) : (
           phoneList.map((b) => (
             <div key={b.id} className="flex items-stretch gap-3">

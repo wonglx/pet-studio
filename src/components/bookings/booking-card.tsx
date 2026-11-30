@@ -9,8 +9,9 @@ export function serviceLabel(b: Pick<Booking, "kind" | "room">) {
 }
 
 /**
- * A booking on the calendar: soft fill + 6px left border in its colour tag,
- * pet name, breed · service, and status. Cancelled bookings are grey.
+ * A booking on the calendar (lash-app style): rounded block with a soft fill and a
+ * 5px left border in its colour tag; pet name (+ time range on the day view),
+ * breed · service, and status. Cancelled bookings are grey.
  */
 export function BookingCard({
   booking,
@@ -18,6 +19,7 @@ export function BookingCard({
   compact = false,
   showTime = false,
   showStaff = false,
+  showRange = false,
   className,
   style,
 }: {
@@ -27,6 +29,8 @@ export function BookingCard({
   compact?: boolean
   showTime?: boolean
   showStaff?: boolean
+  /** Day view: show "10:00–11:00" at the top right */
+  showRange?: boolean
   className?: string
   style?: React.CSSProperties
 }) {
@@ -39,8 +43,8 @@ export function BookingCard({
       onClick={() => onOpen(booking)}
       style={style}
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-lg border-l-[6px] text-left text-foreground transition-[filter] active:brightness-95",
-        compact ? "gap-0 px-2 py-1" : "gap-0.5 px-3 py-2",
+        "flex w-full flex-col overflow-hidden rounded-[14px] border-l-[5px] text-left text-foreground",
+        compact ? "gap-0 px-2.5 py-1" : "gap-px px-3 py-[7px]",
         TAG_SOFT_BG[color],
         TAG_STRONG_BORDER[color],
         cancelled && "opacity-70",
@@ -53,13 +57,18 @@ export function BookingCard({
         {booking.pet.allergies ? (
           <span className="shrink-0 rounded-full bg-danger-soft px-1.5 text-[11px] font-semibold text-danger">Allergy</span>
         ) : null}
+        {showRange ? (
+          <span className="ml-auto shrink-0 text-[11px] font-normal text-muted-foreground tabular-nums">
+            {formatTime(booking.start_at)}–{formatTime(booking.end_at)}
+          </span>
+        ) : null}
       </span>
-      <span className="truncate text-[12px] text-muted-foreground">
+      <span className="truncate text-[12px]">
         {breed}
         {serviceLabel(booking)}
         {showStaff ? ` · ${booking.staff?.name ?? "Unassigned"}` : ""}
       </span>
-      {!compact ? <span className="truncate text-[12px] font-medium">{statusText(booking)}</span> : null}
+      {!compact ? <span className="truncate text-[11px] text-muted-foreground">{statusText(booking)}</span> : null}
     </button>
   )
 }

@@ -305,7 +305,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
                         setBathTime(null)
                       }}
                       className={cn(
-                        "flex min-h-[54px] flex-col items-start justify-center rounded-lg border-2 px-3 py-1.5 text-left",
+                        "flex min-h-[54px] flex-col items-start justify-center rounded-lg border px-3 py-1.5 text-left",
                         on ? "border-primary bg-accent" : "border-border bg-card"
                       )}
                     >
@@ -338,7 +338,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
                       disabled={full}
                       onClick={() => setRoomId(r.id)}
                       className={cn(
-                        "flex min-h-[76px] flex-col items-start justify-between rounded-xl border-2 p-2.5 text-left transition-colors",
+                        "flex min-h-[76px] flex-col items-start justify-between rounded-xl border p-2.5 text-left transition-colors",
                         selected ? "border-primary bg-accent" : "border-border bg-card",
                         full && "bg-muted opacity-60"
                       )}
@@ -353,7 +353,7 @@ function BookingForm({ setup, editing, initialPetId, initialDate, initialKind, i
                         ) : (
                           <>
                             <span className="size-2 rounded-full bg-success" />
-                            <span className="text-[#1E7A4C]">Free</span>
+                            <span className="text-success-ink">Free</span>
                           </>
                         )}
                       </span>

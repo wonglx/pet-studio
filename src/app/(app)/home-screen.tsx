@@ -83,7 +83,7 @@ export function HomeScreen() {
   )
   // Reminders sent today (by hand, from Home or booking details)
   const remindersSent = bookings ? bookings.filter((b) => b.reminder_sent_at && klDate(b.reminder_sent_at) === today).length : null
-  const hello = `${greeting(Math.floor(klMinutes(now) / 60))}, ${staff.name}!`
+  const hello = `${greeting(Math.floor(klMinutes(now) / 60))}, ${staff.name}! 🐾`
   const reload = () => setVersion((v) => v + 1)
 
   return (
@@ -103,10 +103,10 @@ export function HomeScreen() {
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Bookings today" value={count ?? "–"} dotClass="bg-primary" />
-        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-lavender-strong" />
-        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-peach-strong" />
-        <StatCard label="WhatsApp reminders sent" value={remindersSent ?? "–"} dotClass="bg-success" />
+        <StatCard label="Bookings today" value={count ?? "–"} dotClass="bg-primary" fillClass="bg-accent" />
+        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-peach-strong" fillClass="bg-tag-peach" />
+        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-mint-strong" fillClass="bg-tag-mint" />
+        <StatCard label="WhatsApp reminders sent" value={remindersSent ?? "–"} dotClass="bg-tag-pink-strong" fillClass="bg-tag-pink" />
       </div>
 
       {isOwner ? <StockNotice today={today} /> : null}

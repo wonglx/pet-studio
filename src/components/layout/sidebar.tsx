@@ -35,13 +35,11 @@ export function Sidebar() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-[46px] items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition-colors",
-                active
-                  ? "bg-accent text-accent-foreground"
-                  : "text-foreground hover:bg-muted"
+                "flex h-[46px] items-center gap-3 rounded-lg border border-transparent px-3 text-[15px]",
+                active ? "bg-accent font-bold text-accent-foreground" : "font-medium text-foreground"
               )}
             >
-              <Icon className="size-5" strokeWidth={1.75} />
+              <Icon className={cn("size-5", !active && "text-muted-foreground")} strokeWidth={1.75} />
               {item.label}
             </Link>
           )
@@ -55,8 +53,8 @@ export function Sidebar() {
           <p className="truncate text-[14px] font-semibold">{staff.name}</p>
           <p className="text-[12px] text-muted-foreground">{isOwner ? "Owner" : "Staff"}</p>
         </div>
-        <Button variant="secondary" size="icon" onClick={lock} aria-label="Lock">
-          <Lock className="size-5" strokeWidth={1.75} />
+        <Button variant="outline" size="icon" onClick={lock} aria-label="Lock" className="bg-card">
+          <Lock className="size-5 text-muted-foreground" strokeWidth={1.75} />
         </Button>
       </div>
     </aside>

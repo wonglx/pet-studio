@@ -29,7 +29,7 @@ export function ReceiptView({
         <ShopLogo size={56} />
         <p className="text-[15px] font-bold">Joey&apos;s Pet Studio</p>
         <p className="text-[13px] font-semibold tabular-nums text-muted-foreground">Invoice {invoice.invoice_no}</p>
-        <p className="flex items-center gap-1.5 text-[15px] font-semibold text-[#1E7A4C]">
+        <p className="flex items-center gap-1.5 text-[15px] font-semibold text-success-ink">
           <CheckCircle2 className="size-5" /> Paid · {PAYMENT_LABEL[invoice.payment_method]}
         </p>
         {status !== "none" ? (

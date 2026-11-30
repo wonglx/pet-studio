@@ -210,7 +210,7 @@ function RefundForm({ invoice, onRefunded, onClose }: { invoice: Invoice; onRefu
               aria-checked={method === m}
               onClick={() => setMethod(m)}
               className={cn(
-                "min-h-11 rounded-lg border-2 px-2 text-[13px] font-semibold",
+                "min-h-11 rounded-lg border px-2 text-[13px] font-semibold",
                 method === m ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card"
               )}
             >

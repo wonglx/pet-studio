@@ -11,11 +11,11 @@ export function PhoneHomeActions() {
   const { isOwner, lock } = useStaff()
   return (
     <>
-      <Button variant="secondary" size="icon-round" className="md:hidden" onClick={lock} aria-label="Lock">
+      <Button variant="outline" size="icon-round" className="bg-card md:hidden" onClick={lock} aria-label="Lock">
         <Lock className="size-5" strokeWidth={1.75} />
       </Button>
       {isOwner ? (
-        <Button asChild variant="secondary" size="icon-round" className="md:hidden">
+        <Button asChild variant="outline" size="icon-round" className="bg-card md:hidden">
           <Link href="/settings" aria-label="Settings">
             <Settings className="size-5" strokeWidth={1.75} />
           </Link>

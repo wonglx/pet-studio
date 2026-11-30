@@ -5,9 +5,20 @@ import { useRef } from "react"
 import type { Booking, RoomRow } from "@/lib/bookings"
 import { barGeometry, nowPct, stayLabel, stayLook } from "@/lib/hotel"
 import { SIZE_LABEL } from "@/lib/pets"
-import { TAG_SOFT_BG, TAG_STRONG_BG, type TagColor } from "@/lib/tag-colors"
+import { TAG_SOFT_BG, type TagColor } from "@/lib/tag-colors"
 import { addDays, dayLabel } from "@/lib/time"
 import { cn } from "@/lib/utils"
+
+/** Solid left border in the tag's strong colour (stay blocks, like booking blocks). */
+const TAG_STRONG_BORDER_L: Record<TagColor, string> = {
+  pink: "border-l-tag-pink-strong",
+  peach: "border-l-tag-peach-strong",
+  yellow: "border-l-tag-yellow-strong",
+  mint: "border-l-tag-mint-strong",
+  sky: "border-l-tag-sky-strong",
+  lavender: "border-l-tag-lavender-strong",
+  grey: "border-l-tag-grey-strong",
+}
 
 const DASHED_BORDER: Record<TagColor, string> = {
   pink: "border-tag-pink-strong",
@@ -20,8 +31,10 @@ const DASHED_BORDER: Record<TagColor, string> = {
 }
 
 /**
- * Pet Hotel timeline: one row per room, 7 day columns, stay bars from check-in
- * to check-out time, today tinted, blue now-line. Swipe left/right to change week.
+ * Pet Hotel timeline (lash-app calendar style): one card, day name pills across the
+ * top (today filled with the accent), one row per room with dashed lines, rounded stay
+ * blocks with a 5px left border in the colour tag, today tinted, accent now-line.
+ * Swipe left/right to change week.
  * `compact` = phone: short room codes and bars with the pet name only.
  */
 export function RoomTimeline({
@@ -49,12 +62,12 @@ export function RoomTimeline({
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
   const todayIndex = days.indexOf(today)
   const now_ = nowPct(monday, now)
-  const rowH = compact ? 54 : 68
+  const rowH = compact ? 54 : 72
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
 
   return (
     <div
-      className="overflow-hidden rounded-xl border border-border bg-card select-none"
+      className="overflow-hidden rounded-2xl border border-border bg-card p-2 select-none md:p-3"
       onPointerDown={(e) => (swipeStart.current = { x: e.clientX, y: e.clientY })}
       onPointerUp={(e) => {
         const s = swipeStart.current
@@ -64,23 +77,29 @@ export function RoomTimeline({
         if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(e.clientY - s.y)) onSwipe(dx < 0 ? 1 : -1)
       }}
     >
-      <div className="grid" style={{ gridTemplateColumns: `${compact ? 44 : 128}px 1fr` }}>
-        {/* Header: weekday + date, today = blue pill */}
-        <div className="border-b border-border" />
-        <div className="grid grid-cols-7 border-b border-border">
+      <div className="grid" style={{ gridTemplateColumns: `${compact ? 40 : 112}px 1fr` }}>
+        {/* Header: day pills like the lash app's staff columns; today = accent pill */}
+        <div />
+        <div className="grid grid-cols-7 gap-1 pb-2 md:gap-1.5">
           {days.map((d, i) => {
             const { weekday, day } = dayLabel(d)
+            const isToday = i === todayIndex
             return (
-              <div key={d} className={cn("flex flex-col items-center py-2", i === todayIndex && "bg-today")}>
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase">{compact ? weekday.slice(0, 1) : weekday}</span>
-                <span
-                  className={cn(
-                    "mt-0.5 flex h-7 min-w-7 items-center justify-center rounded-full px-1.5 text-[14px] font-bold",
-                    i === todayIndex && "bg-primary text-primary-foreground"
-                  )}
-                >
-                  {day}
-                </span>
+              <div
+                key={d}
+                className={cn(
+                  "flex h-[34px] items-center justify-center gap-1 rounded-[10px] text-[13px] font-bold md:text-[14px]",
+                  isToday ? "bg-primary text-primary-foreground" : "bg-background"
+                )}
+              >
+                {compact ? (
+                  day
+                ) : (
+                  <>
+                    <span className={cn("font-medium", !isToday && "text-muted-foreground")}>{weekday}</span>
+                    {day}
+                  </>
+                )}
               </div>
             )
           })}
@@ -89,7 +108,7 @@ export function RoomTimeline({
         {/* Room labels */}
         <div>
           {rooms.map((r) => (
-            <div key={r.id} className="flex flex-col justify-center border-b border-line-soft px-3 last:border-b-0" style={{ height: rowH }}>
+            <div key={r.id} className="flex flex-col justify-center border-t border-dashed border-border px-2 md:px-3" style={{ height: rowH }}>
               <span className="text-[15px] font-bold">{r.code}</span>
               {!compact ? <span className="truncate text-[12px] text-muted-foreground">{r.room_type.label}</span> : null}
             </div>
@@ -100,9 +119,19 @@ export function RoomTimeline({
         <div className="relative">
           <div className="pointer-events-none absolute inset-0 grid grid-cols-7">
             {days.map((d, i) => (
-              <div key={d} className={cn("border-l border-line-soft first:border-l-0", i === todayIndex && "bg-today")} />
+              <div key={d} className={cn("border-l border-dashed border-line-soft first:border-l-0", i === todayIndex && "rounded-[10px] bg-today")} />
             ))}
           </div>
+
+          {/* Now line sits under the bars so it never hides a pet name. */}
+          {now_ != null ? (
+            <div
+              aria-hidden
+              data-testid="now-line"
+              className="pointer-events-none absolute top-0 bottom-0 w-0.5 -translate-x-1/2 bg-primary"
+              style={{ left: `${now_}%` }}
+            />
+          ) : null}
 
           {rooms.map((r) => {
             const mine = stays
@@ -110,12 +139,12 @@ export function RoomTimeline({
               .map((s) => ({ s, g: barGeometry(s, monday) }))
               .filter((x) => x.g)
             return (
-              <div key={r.id} className="relative border-b border-line-soft last:border-b-0" style={{ height: rowH }}>
+              <div key={r.id} className="relative border-t border-dashed border-border" style={{ height: rowH }}>
                 {mine.length === 0 ? (
                   <button
                     type="button"
                     onClick={() => onEmpty(r)}
-                    className="absolute inset-1 flex items-center rounded-lg px-3 text-left text-[13px] text-muted-foreground active:bg-muted"
+                    className="absolute inset-1.5 flex items-center rounded-[14px] px-3 text-left text-[13px] text-muted-foreground"
                   >
                     {compact ? "Empty" : `Empty · tap to check a pet in`}
                     <span className="sr-only"> (room {r.code}, {SIZE_LABEL[r.room_type.code]})</span>
@@ -131,19 +160,18 @@ export function RoomTimeline({
                         onClick={() => onOpen(s)}
                         aria-label={`${s.pet.name}, room ${r.code}, ${stayLabel(s)}`}
                         className={cn(
-                          "absolute flex flex-col justify-center overflow-hidden border text-left",
-                          compact ? "top-1 bottom-1 px-1.5" : "top-2 bottom-2 px-2.5",
-                          g!.cutStart ? "rounded-l-none" : "rounded-l-lg",
-                          g!.cutEnd ? "rounded-r-none" : "rounded-r-lg",
+                          "absolute flex flex-col justify-center gap-px overflow-hidden border text-left",
+                          compact ? "top-1.5 bottom-1.5 px-1.5" : "top-2 bottom-2 px-3",
+                          g!.cutStart ? "rounded-l-none" : "rounded-l-[14px] border-l-[5px]",
+                          g!.cutEnd ? "rounded-r-none" : "rounded-r-[14px]",
                           look === "future"
-                            ? cn("border-dashed bg-card border-[1.5px]", DASHED_BORDER[color])
-                            : cn("border-transparent", TAG_SOFT_BG[color]),
+                            ? cn("border-dashed bg-card", DASHED_BORDER[color])
+                            : cn("border-transparent", TAG_SOFT_BG[color], !g!.cutStart && TAG_STRONG_BORDER_L[color]),
                           look === "cancelled" && "opacity-60"
                         )}
                         style={{ left: `calc(${g!.leftPct}% + 1px)`, width: `calc(${g!.widthPct}% - 2px)` }}
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
-                          {!compact ? <span className={cn("size-2 shrink-0 rounded-full", TAG_STRONG_BG[color])} /> : null}
                           <span
                             className={cn(
                               "truncate font-bold",
@@ -164,14 +192,6 @@ export function RoomTimeline({
             )
           })}
 
-          {now_ != null ? (
-            <div
-              aria-hidden
-              data-testid="now-line"
-              className="pointer-events-none absolute top-0 bottom-0 z-10 w-0.5 -translate-x-1/2 bg-primary"
-              style={{ left: `${now_}%` }}
-            />
-          ) : null}
         </div>
       </div>
     </div>
@@ -183,13 +203,13 @@ export function TimelineLegend() {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted-foreground">
       <span className="flex items-center gap-2">
-        <span className="h-3.5 w-6 rounded bg-tag-sky" /> Staying
+        <span className="h-3.5 w-6 rounded border-l-[3px] border-tag-sky-strong bg-tag-sky" /> Staying
       </span>
       <span className="flex items-center gap-2">
-        <span className="h-3.5 w-6 rounded border-[1.5px] border-dashed border-tag-sky-strong bg-card" /> Booked (not arrived)
+        <span className="h-3.5 w-6 rounded border border-dashed border-tag-sky-strong bg-card" /> Booked (not arrived)
       </span>
       <span className="flex items-center gap-2">
-        <span className="h-3.5 w-6 rounded bg-tag-grey" /> Checked out
+        <span className="h-3.5 w-6 rounded border-l-[3px] border-tag-grey-strong bg-tag-grey" /> Checked out
       </span>
       <span className="flex items-center gap-2">
         <span className="h-3.5 w-0.5 bg-primary" /> Now

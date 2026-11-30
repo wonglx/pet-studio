@@ -76,7 +76,7 @@ export function SettingsScreen() {
                       )}
                     >
                       {s.label}
-                      <ChevronRight className={cn("size-4", active ? "text-accent-foreground" : "text-[#C7C7CC]")} />
+                      <ChevronRight className={cn("size-4", active ? "text-accent-foreground" : "text-line-strong")} />
                     </button>
                   </li>
                 )

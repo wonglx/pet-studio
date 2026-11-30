@@ -1,6 +1,7 @@
 "use client"
 
 import { ChevronLeft, ChevronRight, LogIn, LogOut } from "lucide-react"
+import { EmptyNote } from "@/components/common/empty-note"
 import { useEffect, useMemo, useState } from "react"
 
 import { BookingDetailsDialog } from "@/components/bookings/booking-details-dialog"
@@ -111,10 +112,10 @@ export function HotelScreen() {
 
       {/* Stats: 4 on iPad, 3 on phone */}
       <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
-        <StatCard label="Rooms" value={stats?.rooms ?? "–"} dotClass="bg-primary" className="max-md:hidden" />
-        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-lavender-strong" />
-        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-peach-strong" />
-        <StatCard label="Empty" value={stats?.empty ?? "–"} dotClass="bg-success" />
+        <StatCard label="Rooms" value={stats?.rooms ?? "–"} dotClass="bg-primary" fillClass="bg-accent" className="max-md:hidden" />
+        <StatCard label="Staying tonight" value={stats?.stayingTonight ?? "–"} dotClass="bg-tag-peach-strong" fillClass="bg-tag-peach" />
+        <StatCard label="Check-outs today" value={stats?.checkoutsToday ?? "–"} dotClass="bg-tag-mint-strong" fillClass="bg-tag-mint" />
+        <StatCard label="Empty" value={stats?.empty ?? "–"} dotClass="bg-tag-pink-strong" fillClass="bg-tag-pink" />
       </div>
 
       {/* Week navigation */}
@@ -157,7 +158,7 @@ export function HotelScreen() {
           <section className="rounded-xl border border-border bg-card md:hidden">
             <h2 className="section-label px-4 pt-4 pb-2">Today&apos;s check-ins &amp; outs</h2>
             {todayMoves.length === 0 ? (
-              <p className="px-4 pb-4 text-[14px] text-muted-foreground">Nothing today.</p>
+              <EmptyNote className="px-4 pb-4">Nothing today.</EmptyNote>
             ) : (
               <ul>
                 {todayMoves.map(({ b, kind, at }) => (

@@ -42,36 +42,46 @@ Rules:
 
 ## 3. Design system (match exactly)
 
-Style: clean, simple, iPadOS-like. White cards on a light grey background, **one blue accent**,
-lots of white space, no gradients, no emoji, no heavy shadows.
+Style: **dusty blue on recycled paper** (the owner chose it; calm, warm, a little MUJI). Off-white cards with a soft
+shadow on a warm **recycled-paper background** (faint grain and speckles, drawn with an inline SVG in `globals.css`,
+no image file), dark brown text, quiet earth-tone colours, **one dusty-blue accent**, fine 1px hairline borders,
+lots of white space, no gradients, no heavy shadows, no bright candy colours. Stat cards on Home and Pet Hotel are softly
+filled (blue, sand, sage, clay; `StatCard fillClass`). A few small paw prints are welcome as decoration
+(🐾 after the Home greeting, a light `PawPrint` icon in empty states and empty room tiles); no other emoji.
+
+Interaction (same as the lash app): anything tappable turns soft blue (`accent-soft`) on hover and while
+pressed, and things with a full outline also get a blue edge (rules in `globals.css`, add `keep-bg` to opt out).
+Filled blue buttons darken to `#3E5368` and have a soft shadow. Colour-tag blocks get a blue ring instead.
+PIN keys are round (76px), fill blue while pressed; dots pop in and shake red on a wrong PIN.
 
 ### Colours
 | Token | Value | Use |
 |---|---|---|
-| `bg` | `#F2F2F7` | Page background |
-| `card` | `#FFFFFF` | Cards, sidebar |
-| `border` | `#EDEDF0` | Card borders, dividers (`#F2F2F5` for inner row lines) |
-| `text` | `#1C1C1E` | Main text |
-| `muted` | `#6E6E73` | Secondary text, labels |
-| `accent` | `#0A66D9` | Primary buttons, selected states, links, "now" line |
-| `accent-soft` | `#E8F0FE` | Selected nav item, selected chips background |
-| `today-col` | `#EEF4FF` | Today column on timelines |
-| `success` | `#34C759` | WhatsApp toggle, "free" dots |
-| `danger-bg / danger` | `#FFF1F0` / `#C4291C` | Allergy and warning tags |
-| `warn-bg / warn` | `#FFF4E5` / `#9A5B00` | Soft warnings |
+| `bg` | `#F2EEE7` | Page background (recycled paper; grain via `--paper-grain`) |
+| `card` | `#FBFAF7` | Cards, sidebar (rounded cards get a soft shadow `0 2px 12px rgba(70,50,30,.06)`) |
+| `border` | `#E8E2D8` | Card borders, dividers, always 1px (`#F1EDE6` for inner row lines) |
+| `line-strong` | `#D9D1C4` | Dashed "add"/"empty" borders, chevrons, empty PIN dots, paw prints |
+| `text` | `#3A2F2A` | Main text (dark brown) |
+| `muted` | `#736659` | Secondary text, labels |
+| `accent` | `#4D6680` | Primary buttons, selected states, links, "now" line (hover `#3E5368`) |
+| `accent-soft` | `#E2E8EE` | Selected nav item, selected chips, hover/press background (text on it `#3B5269`) |
+| `today-col` | `#EEF2F5` | Today column on timelines |
+| `success` | `#8FA586` | Switches, "free" dots (green text: `#435A40`) |
+| `danger-bg / danger` | `#FDECEA` / `#B4322A` | Allergy and warning tags |
+| `warn-bg / warn` | `#FFF4D6` / `#8A5A12` | Soft warnings |
 
 **Colour tags** (staff pick one per booking; shown on calendar & hotel timeline):
 | Tag | Soft fill | Strong (dot/border) |
 |---|---|---|
-| pink | `#FDECF1` | `#F07A9B` |
-| peach | `#FFF0E6` | `#FF8A4C` |
-| yellow | `#FFF6DB` | `#F5B400` |
-| mint | `#E8F7F0` | `#34C77B` |
-| sky | `#E8F1FD` | `#3B82F6` |
-| lavender | `#F1EDFC` | `#8B6CF0` |
-| grey | `#F2F2F4` | `#AEAEB2` (also used for checked-out stays) |
+| pink (clay) | `#F0E2DC` | `#C99A8A` |
+| peach (sand) | `#F2E4D6` | `#D3A07A` |
+| yellow (wheat) | `#F3EBD3` | `#CCAE62` |
+| mint (sage) | `#E3E9DD` | `#8FA586` |
+| sky (dusty blue) | `#E2E8EE` | `#8AA0B5` |
+| lavender (heather) | `#E8E3EC` | `#A596B5` |
+| grey | `#ECE8E2` | `#B3ABA0` (also used for checked-out stays) |
 
-Text on any tag fill is always `text` (`#1C1C1E`). Keep contrast ≥ 4.5:1.
+Text on any tag fill is always `text` (`#3A2F2A`). Keep contrast ≥ 4.5:1.
 
 ### Type
 - Font: **Inter** (Google Fonts), fallback `system-ui`. Add `Noto Sans SC` as fallback for Chinese names.
@@ -84,8 +94,8 @@ Text on any tag fill is always `text` (`#1C1C1E`). Keep contrast ≥ 4.5:1.
 
 ### Layout
 - Designed for iPad landscape (1180 × 820 CSS px) — must also work on larger iPads.
-- Left **sidebar** 220px, white, right border. Top: round shop logo (84px) + "Joey's Pet Studio" + "Pet Boarding · Bath".
-- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + `accent` text):
+- Left **sidebar** 220px, card colour, right border. Top: round shop logo (84px) + "Joey's Pet Studio" + "Pet Boarding · Bath".
+- Sidebar items (icon + label, 46px tall, selected = `accent-soft` bg + bold blue text, other icons muted):
   **Home · Bookings · Pet Hotel · Customers · Checkout · Settings**
 - "New Booking" primary button always at the top-right of Home, Bookings and Pet Hotel.
 
@@ -104,7 +114,7 @@ Pets never have uploaded photos — this keeps the app simple and free (no file 
 ### Phone layout (same app, responsive)
 One codebase for iPad and iPhone. Below 768px wide:
 - Sidebar becomes a **bottom tab bar** (Home · Bookings · Hotel · Customers · Checkout), 82px, icons + labels. Settings opens from the Home header.
-- Header: page title + round blue "+" (New Booking).
+- Header: page title + round blue "+" (New Booking); Lock and Settings are round outlined buttons next to it on Home.
 - Home: 4 small stat cards (2×2), Today list, Hotel rooms as 4×2 mini tiles.
 - Bookings: week strip, staff segmented control (All / each staff), vertical list of booking cards (time left, staff tag on card).
 - Pet Hotel: 3 stat cards, compact 7-day timeline (room code + bars with pet name only, today column + now line), then "Today's check-ins & outs" list.

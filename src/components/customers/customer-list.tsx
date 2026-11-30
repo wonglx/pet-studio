@@ -103,7 +103,7 @@ export function CustomerList({ customers, loadError, selectedId, onSelect, onAdd
                         {c.pets.length ? ` · ${c.pets.map((p) => p.name).join(", ")}` : ""}
                       </span>
                     </span>
-                    <ChevronRight className="size-5 shrink-0 text-[#C7C7CC] md:hidden" />
+                    <ChevronRight className="size-5 shrink-0 text-line-strong md:hidden" />
                   </button>
                 </li>
               )

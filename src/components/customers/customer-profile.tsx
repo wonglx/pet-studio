@@ -109,7 +109,7 @@ export function CustomerProfile({ customer, selectedPetId, onSelectPet, onChange
           <button
             type="button"
             onClick={() => setDialog("newPet")}
-            className="flex h-11 items-center gap-1.5 rounded-full border border-dashed border-[#C7C7CC] px-4 text-[14px] font-semibold text-primary"
+            className="flex h-11 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-4 text-[14px] font-semibold text-primary"
           >
             <Plus className="size-4" strokeWidth={2.5} /> Add pet
           </button>

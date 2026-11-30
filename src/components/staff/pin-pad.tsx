@@ -13,7 +13,7 @@ type PinPadProps = {
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const
 
-/** 4 dots + a big number pad. Wrong PIN = dots shake and clear. */
+/** 4 dots + a big round number pad. Keys fill blue while pressed; wrong PIN = dots shake and clear. */
 export function PinPad({ onComplete, disabled = false }: PinPadProps) {
   const [pin, setPin] = useState("")
   const [checking, setChecking] = useState(false)
@@ -68,8 +68,8 @@ export function PinPad({ onComplete, disabled = false }: PinPadProps) {
               shake
                 ? "border-danger bg-danger"
                 : i < pin.length
-                  ? "border-primary bg-primary"
-                  : "border-[#C7C7CC] bg-transparent"
+                  ? "pin-dot-on border-primary bg-primary"
+                  : "border-line-strong bg-transparent"
             )}
           />
         ))}
@@ -87,9 +87,10 @@ export function PinPad({ onComplete, disabled = false }: PinPadProps) {
               onClick={() => press(key)}
               aria-label={key === "del" ? "Delete" : key}
               className={cn(
-                "flex size-[72px] items-center justify-center rounded-full text-[28px] font-medium transition-colors select-none",
-                "active:bg-[#D1D1D6] disabled:opacity-50",
-                key === "del" ? "text-foreground" : "bg-card border border-border"
+                "flex size-[76px] items-center justify-center rounded-full text-[30px] font-normal select-none disabled:opacity-50",
+                key === "del"
+                  ? "text-muted-foreground"
+                  : "pin-key border border-border bg-card shadow-[0_2px_10px_rgba(70,50,30,0.08)]"
               )}
             >
               {key === "del" ? <Delete className="size-7" strokeWidth={1.5} /> : key}

@@ -4,20 +4,24 @@
 
 /*
  * Design tokens — Joey's Pet Studio (see CLAUDE.md section 3).
+ * Dusty blue on recycled paper: warm off-white paper background with a faint grain and speckles,
+ * off-white cards with a soft shadow, dark brown text, quiet earth-tone tags
+ * (clay, sand, wheat, sage, dusty blue, heather) and one dusty-blue accent.
  *
  * How the CLAUDE.md token names map to Tailwind classes:
- *   bg          #F2F2F7  -> bg-background   (page background)
- *   card        #FFFFFF  -> bg-card
- *   border      #EDEDF0  -> border-border   (inner row lines: border-line-soft)
- *   text        #1C1C1E  -> text-foreground
- *   muted       #6E6E73  -> text-muted-foreground
- *   accent      #0A66D9  -> bg-primary / text-primary
- *   accent-soft #E8F0FE  -> bg-accent (with text-accent-foreground = blue)
- *   today-col   #EEF4FF  -> bg-today
- *   success     #34C759  -> bg-success / text-success
- *   danger      #FFF1F0 / #C4291C -> bg-danger-soft / text-danger
- *   warn        #FFF4E5 / #9A5B00 -> bg-warn-soft / text-warn
- *   Cancel button red #D70015 -> bg-destructive
+ *   bg          #F2EEE7  -> bg-background   (page background; body also gets the paper grain, see bottom)
+ *   card        #FBFAF7  -> bg-card         (cards get a soft shadow, see bottom)
+ *   border      #E8E2D8  -> border-border   (inner row lines: border-line-soft)
+ *   line-strong #D9D1C4  -> border-line-strong / text-line-strong (dashed "add" borders, chevrons, empty PIN dots, paws)
+ *   text        #3A2F2A  -> text-foreground
+ *   muted       #736659  -> text-muted-foreground
+ *   accent      #4D6680  -> bg-primary / text-primary (hover #3E5368 -> bg-primary-hover)
+ *   accent-soft #E2E8EE  -> bg-accent (with text-accent-foreground = #3B5269)
+ *   today-col   #EEF2F5  -> bg-today
+ *   success     #8FA586  -> bg-success (switches, dots); green text: text-success-ink #435A40
+ *   danger      #FDECEA / #B4322A -> bg-danger-soft / text-danger
+ *   warn        #FFF4D6 / #8A5A12 -> bg-warn-soft / text-warn
+ *   Cancel button red #B3261E -> bg-destructive
  *   Colour tags -> bg-tag-pink (soft fill), bg-tag-pink-strong (dot/border), etc.
  *
  * The app is light mode only, so there is no dark theme.
@@ -45,29 +49,34 @@
   --color-ring: var(--ring);
 
   /* Extra app colours */
-  --color-line-soft: #f2f2f5;
-  --color-today: #eef4ff;
-  --color-success: #34c759;
-  --color-danger: #c4291c;
-  --color-danger-soft: #fff1f0;
-  --color-warn: #9a5b00;
-  --color-warn-soft: #fff4e5;
+  --color-line-soft: #f1ede6;
+  --color-line-strong: #d9d1c4;
+  --color-switch-off: #e6e0d6;
+  --color-primary-hover: #3e5368;
+  --color-success-ink: #435a40;
+  --color-danger-soft-hover: #fadad6;
+  --color-today: #eef2f5;
+  --color-success: #8fa586;
+  --color-danger: #b4322a;
+  --color-danger-soft: #fdecea;
+  --color-warn: #8a5a12;
+  --color-warn-soft: #fff4d6;
 
   /* Colour tags: soft fill + strong (dot / left border) */
-  --color-tag-pink: #fdecf1;
-  --color-tag-pink-strong: #f07a9b;
-  --color-tag-peach: #fff0e6;
-  --color-tag-peach-strong: #ff8a4c;
-  --color-tag-yellow: #fff6db;
-  --color-tag-yellow-strong: #f5b400;
-  --color-tag-mint: #e8f7f0;
-  --color-tag-mint-strong: #34c77b;
-  --color-tag-sky: #e8f1fd;
-  --color-tag-sky-strong: #3b82f6;
-  --color-tag-lavender: #f1edfc;
-  --color-tag-lavender-strong: #8b6cf0;
-  --color-tag-grey: #f2f2f4;
-  --color-tag-grey-strong: #aeaeb2;
+  --color-tag-pink: #f0e2dc;
+  --color-tag-pink-strong: #c99a8a;
+  --color-tag-peach: #f2e4d6;
+  --color-tag-peach-strong: #d3a07a;
+  --color-tag-yellow: #f3ebd3;
+  --color-tag-yellow-strong: #ccae62;
+  --color-tag-mint: #e3e9dd;
+  --color-tag-mint-strong: #8fa586;
+  --color-tag-sky: #e2e8ee;
+  --color-tag-sky-strong: #8aa0b5;
+  --color-tag-lavender: #e8e3ec;
+  --color-tag-lavender-strong: #a596b5;
+  --color-tag-grey: #ece8e2;
+  --color-tag-grey-strong: #b3aba0;
 
   /* Fonts: Inter, then Noto Sans SC for Chinese names */
   --font-sans: var(--font-inter), var(--font-noto-sc), system-ui, sans-serif;
@@ -101,25 +110,26 @@
 
 :root {
   --radius: 12px;
+  --paper-grain: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='300'%3E%3Cfilter%20id='g'%20x='0'%20y='0'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.8'%20numOctaves='3'%20seed='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.40%200%200%200%200%20.32%200%200%200%200%20.24%20.22%200%200%200%20-.07'/%3E%3C/filter%3E%3Cfilter%20id='s'%20x='0'%20y='0'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.5'%20numOctaves='2'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.32%200%200%200%200%20.25%200%200%200%200%20.18%2014%200%200%200%20-9.4'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23s%29'%20opacity='.28'/%3E%3C/svg%3E");
 
-  --background: #f2f2f7;
-  --foreground: #1c1c1e;
-  --card: #ffffff;
-  --card-foreground: #1c1c1e;
-  --popover: #ffffff;
-  --popover-foreground: #1c1c1e;
-  --primary: #0a66d9;
+  --background: #f2eee7;
+  --foreground: #3a2f2a;
+  --card: #fbfaf7;
+  --card-foreground: #3a2f2a;
+  --popover: #fbfaf7;
+  --popover-foreground: #3a2f2a;
+  --primary: #4d6680;
   --primary-foreground: #ffffff;
-  --secondary: #f2f2f7;
-  --secondary-foreground: #1c1c1e;
-  --muted: #f2f2f7;
-  --muted-foreground: #6e6e73;
-  --accent: #e8f0fe;
-  --accent-foreground: #0a66d9;
-  --destructive: #d70015;
-  --border: #ededf0;
-  --input: #ededf0;
-  --ring: #0a66d9;
+  --secondary: #eeeae3;
+  --secondary-foreground: #3a2f2a;
+  --muted: #eeeae3;
+  --muted-foreground: #736659;
+  --accent: #e2e8ee;
+  --accent-foreground: #3b5269;
+  --destructive: #b3261e;
+  --border: #e8e2d8;
+  --input: #e2dbcf;
+  --ring: #4d6680;
 }
 
 /* Section labels: 12px, bold, uppercase, spaced, grey */
@@ -133,22 +143,6 @@
 }
 
 @layer base {
-  /* Press feedback: anything tappable darkens a little while a finger is on it */
-  button:not(:disabled),
-  a[href],
-  [role="button"],
-  [role="radio"],
-  [role="tab"] {
-    transition: filter 80ms ease-out;
-  }
-  button:not(:disabled):active,
-  a[href]:active,
-  [role="button"]:active,
-  [role="radio"]:active,
-  [role="tab"]:active {
-    filter: brightness(0.9);
-  }
-
   * {
     @apply border-border outline-ring/50;
   }
@@ -159,6 +153,94 @@
   }
   body {
     @apply bg-background text-foreground text-sm antialiased;
+    /* Recycled-paper look: fine grain + a few speckles (drawn here, no image file) */
+    background-image: var(--paper-grain);
     overscroll-behavior: none;
   }
+}
+
+/*
+ * Hover and press feedback (like the lash app): anything you can tap turns
+ * soft blue (things with an outline also get a blue edge) when the pointer is over it (iPad with trackpad,
+ * computer) and while a finger is on it (iPad / iPhone).
+ * Unlayered, so it wins over the Tailwind hover classes.
+ * Left alone: filled buttons (blue, red, green), switches, things that are
+ * already selected, and colour-tag blocks (those get a blue ring instead).
+ * Add the class `keep-bg` to opt anything else out.
+ */
+:is(a[href], button, [role="button"]):not(:disabled) {
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    color 120ms,
+    box-shadow 120ms,
+    transform 80ms;
+}
+
+@media (hover: hover) {
+  :is(a[href], button, [role="button"]):not(.bg-primary, .bg-destructive, .bg-success, .bg-danger-soft, [data-variant="default"], [data-variant="destructive"], [data-variant="link"], [class*="bg-tag-"], [role="switch"], [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"], [data-state="active"], .pin-key, .keep-bg, :disabled):hover {
+    background-color: var(--color-accent);
+  }
+  :is(a[href], button, [role="button"]):not(.bg-primary, .bg-destructive, .bg-success, .bg-danger-soft, [data-variant="default"], [data-variant="destructive"], [data-variant="link"], [class*="bg-tag-"], [role="switch"], [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"], [data-state="active"], .pin-key, .keep-bg, .text-danger, .text-success-ink, :disabled):hover {
+    color: var(--color-accent-foreground);
+  }
+  :is(input, select, textarea):not(:disabled, [type="checkbox"], [type="radio"]):hover {
+    border-color: var(--color-primary);
+  }
+  :is(a, button).bg-primary:not(:disabled):hover,
+  :is(a, button)[data-variant="default"]:not(:disabled):hover {
+    background-color: var(--color-primary-hover);
+  }
+  :is(a, button)[data-variant="destructive"]:not(:disabled):hover,
+  :is(a, button).bg-danger-soft:not(:disabled):hover {
+    background-color: var(--color-danger-soft-hover);
+  }
+  :is(a[href], button, [role="button"])[class*="bg-tag-"]:not(:disabled):hover {
+    box-shadow: 0 0 0 2px var(--color-primary);
+  }
+}
+
+:is(a[href], button, [role="button"]):not(.bg-primary, .bg-destructive, .bg-success, .bg-danger-soft, [data-variant="default"], [data-variant="destructive"], [data-variant="link"], [class*="bg-tag-"], [role="switch"], [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"], [data-state="active"], .pin-key, .keep-bg, :disabled):active {
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+/* Only things with a full outline get the blue edge (row dividers stay quiet). */
+@media (hover: hover) {
+  :is(a[href], button, [role="button"])[class~="border"]:not(.bg-primary, [data-variant="default"], [class*="bg-tag-"], [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"], .pin-key, .keep-bg, :disabled):hover {
+    border-color: var(--color-primary);
+  }
+}
+:is(a[href], button, [role="button"])[class~="border"]:not(.bg-primary, [data-variant="default"], [class*="bg-tag-"], [aria-current="page"], [aria-checked="true"], [aria-selected="true"], [aria-pressed="true"], [data-state="checked"], .pin-key, .keep-bg, :disabled):active {
+  border-color: var(--color-primary);
+}
+:is(a[href], button, [role="button"]):not(:disabled, [role="switch"]):active {
+  transform: scale(0.98);
+}
+:is(a, button).bg-primary:not(:disabled):active,
+:is(a, button)[data-variant="default"]:not(:disabled):active {
+  background-color: var(--color-primary-hover);
+}
+:is(a[href], button, [role="button"])[class*="bg-tag-"]:not(:disabled):active {
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+/* PIN pad: round keys fill blue while pressed, dots pop in, shake on a wrong PIN */
+.pin-key:is(button):not(:disabled):active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  transform: scale(0.94);
+}
+@keyframes pin-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+.pin-dot-on {
+  animation: pin-pop 160ms ease-out;
+}
+
+/* Cards float softly on the paper: card-coloured rounded boxes get a gentle shadow. */
+.bg-card:is(.rounded-xl, .rounded-2xl) {
+  box-shadow: 0 2px 12px rgba(70, 50, 30, 0.06);
 }

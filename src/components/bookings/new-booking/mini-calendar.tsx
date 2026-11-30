@@ -85,7 +85,7 @@ export function MiniCalendar({
                 aria-pressed={isStart || isEnd}
                 aria-label={`${dayLabel(d).weekday} ${dayLabel(d).day} ${dayLabel(d).month}`}
                 className={cn(
-                  "size-11 rounded-full text-[15px] font-semibold transition-colors disabled:text-[#C7C7CC]",
+                  "size-11 rounded-full text-[15px] font-semibold transition-colors disabled:text-line-strong",
                   isStart || isEnd ? "bg-primary text-primary-foreground" : "active:bg-muted"
                 )}
               >
