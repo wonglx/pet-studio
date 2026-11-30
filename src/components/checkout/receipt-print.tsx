@@ -27,8 +27,6 @@ export function ReceiptPrintCopy({ data, shop, footer, paper = "80" }: { data: R
       <style>{`@media print { @page { ${paper === "a4" ? "size: A4; margin: 15mm;" : "margin: 2mm;"} } }`}</style>
       <div className="print-receipt-paper" data-paper={paper}>
         <div className="flex flex-col items-center text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={56} height={56} className="mb-1.5 rounded-full" />
           <p className="print-big font-bold">{shop.name}</p>
           {shop.registration ? <p>{shop.registration}</p> : null}
           {shop.address ? <p className="whitespace-pre-line">{shop.address}</p> : null}

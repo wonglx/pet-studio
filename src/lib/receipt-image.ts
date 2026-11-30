@@ -16,19 +16,6 @@ function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([p, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))])
 }
 
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return withTimeout(
-    new Promise((resolve) => {
-      const img = new Image()
-      img.onload = () => resolve(img)
-      img.onerror = () => resolve(null)
-      img.src = src
-    }),
-    3000,
-    null
-  )
-}
-
 /** Split text into lines that fit `width`. */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
   const out: string[] = []
@@ -49,8 +36,6 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 export async function receiptImage(data: ReceiptData, shop: ReceiptShop, footer?: string): Promise<Blob> {
   if (document.fonts) await withTimeout(document.fonts.ready.then(() => undefined).catch(() => undefined), 2000, undefined)
   const family = getComputedStyle(document.body).fontFamily || "system-ui, sans-serif"
-  // The PNG app icon, not logo.svg: iPhone Safari can fail to draw that SVG onto a canvas.
-  const logo = await loadImage("/icons/icon-192.png")
 
   const canvas = document.createElement("canvas")
   const ctx = canvas.getContext("2d")!
@@ -106,18 +91,6 @@ export async function receiptImage(data: ReceiptData, shop: ReceiptShop, footer?
       y += 14
     }
 
-    if (logo) {
-      const s = 64
-      if (draw) {
-        ctx.save()
-        ctx.beginPath()
-        ctx.arc(W / 2, y + s / 2, s / 2, 0, Math.PI * 2)
-        ctx.clip()
-        ctx.drawImage(logo, W / 2 - s / 2, y, s, s)
-        ctx.restore()
-      }
-      y += s + 10
-    }
     center(shop.name, 19, INK, 700, 6)
     if (shop.registration) center(shop.registration, 12, MUTED, 400, 4)
     if (shop.address) center(shop.address, 12, MUTED, 400, 4)

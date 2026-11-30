@@ -3,7 +3,6 @@
 import { Check } from "lucide-react"
 
 import { useReceiptShop } from "@/components/checkout/use-receipt-shop"
-import { ShopLogo } from "@/components/layout/shop-logo"
 import type { Invoice } from "@/lib/checkout"
 import { receiptData, type ReceiptShop } from "@/lib/receipt"
 import { cn } from "@/lib/utils"
@@ -23,13 +22,10 @@ export function ReceiptRow({ label, value, className }: { label: React.ReactNode
   )
 }
 
-/** Logo, shop name, registration no. and WhatsApp number, then a status pill. */
+/** Shop name, registration no. and WhatsApp number, then a status pill. */
 export function ReceiptHeader({ shop, pill }: { shop: ReceiptShop; pill: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center">
-      <span className="mb-2 rounded-full bg-accent-soft p-2">
-        <ShopLogo size={88} className="border-0" />
-      </span>
       <p className="text-[22px] font-bold tracking-tight">{shop.name}</p>
       {shop.registration ? <p className="text-[14px] text-muted-foreground">{shop.registration}</p> : null}
       {shop.phone ? <p className="text-[14px] text-muted-foreground">WhatsApp {shop.phone}</p> : null}
@@ -48,7 +44,7 @@ export function ReceiptCard({ children, actions }: { children: React.ReactNode; 
   )
 }
 
-/** The receipt shown after a payment (or for a booking that is already paid). Laid out like the lash studio receipt. */
+/** The receipt shown after a payment (or for a booking that is already paid). Laid out like the lash studio receipt, without the logo. */
 export function ReceiptView({
   invoice,
   note,
