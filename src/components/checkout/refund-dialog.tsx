@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
-import { PAYMENT_LABEL, type Invoice, type PaymentMethod } from "@/lib/checkout"
+import { PAYMENT_LABEL, invoiceCustomerName, type Invoice, type PaymentMethod } from "@/lib/checkout"
 import { formatMoney } from "@/lib/format"
 import {
   REFUND_REASON_LABEL,
@@ -104,7 +104,7 @@ function RefundForm({ invoice, onRefunded, onClose }: { invoice: Invoice; onRefu
       <DialogHeader>
         <DialogTitle>Refund</DialogTitle>
         <DialogDescription className="text-[14px]">
-          Invoice {invoice.invoice_no} · {invoice.customer.name} · paid {formatMoney(invoice.total)}
+          Invoice {invoice.invoice_no} · {invoiceCustomerName(invoice)} · paid {formatMoney(invoice.total)}
           {left < Number(invoice.total) ? ` · ${formatMoney(left)} left to refund` : ""}
         </DialogDescription>
       </DialogHeader>

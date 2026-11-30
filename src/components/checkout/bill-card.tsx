@@ -8,15 +8,19 @@ import { Button } from "@/components/ui/button"
 import { MEMBER_LABEL, type MemberLevel } from "@/lib/customers"
 import { PAYMENT_LABEL, billTotals, lineAmount, type BillLine, type PaymentMethod } from "@/lib/checkout"
 import { formatMoney } from "@/lib/format"
-import { formatPhone } from "@/lib/phone"
+import { phoneText } from "@/lib/phone"
 import { cn } from "@/lib/utils"
 
 const METHOD_ICON = { cash: Banknote, card: CreditCard, duitnow_qr: QrCode, tng: Wallet } as const
 
+/** BillCustomer.id for a walk-in */
+export const WALK_IN_ID = "walk-in"
+
 export type BillCustomer = {
+  /** "walk-in" for a walk-in (no saved customer chosen) */
   id: string
   name: string
-  phone_e164: string
+  phone_e164: string | null
   member_level: MemberLevel
   petName?: string
   allergies?: string | null
@@ -73,8 +77,7 @@ export function BillCard({
                 ) : null}
               </p>
               <p className="text-[13px] text-muted-foreground">
-                {customer.petName ? `${customer.petName} · ` : ""}
-                {formatPhone(customer.phone_e164)}
+                {[customer.petName, customer.id === WALK_IN_ID ? "Walk-in" : null, phoneText(customer.phone_e164)].filter(Boolean).join(" · ")}
               </p>
             </>
           ) : (

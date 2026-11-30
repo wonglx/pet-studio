@@ -91,7 +91,7 @@ export function receiptValues(inv: Invoice, petName: string, shop: ShopInfo): Bl
     .map((l, i) => `${i + 1}. ${l.description}${Number(l.qty) !== 1 ? ` × ${Number(l.qty)}` : ""} – ${formatMoney(l.amount)}`)
   if (Number(inv.discount) > 0) items.push(`Member discount – ${formatMoney(inv.discount)}`)
   return {
-    owner: inv.customer.name,
+    owner: inv.walkin_name ?? (inv.customer.phone_e164 ? inv.customer.name : ""),
     pet: petName,
     number: inv.invoice_no,
     method: PAYMENT_LABEL[inv.payment_method],
@@ -110,7 +110,7 @@ export function creditNoteValues(cn: CreditNote, inv: Invoice, petName: string, 
     (l, i) => `${i + 1}. ${l.description}${Number(l.qty) !== 1 ? ` × ${Number(l.qty)}` : ""} – ${formatMoney(l.amount)}`
   )
   return {
-    owner: inv.customer.name,
+    owner: inv.walkin_name ?? (inv.customer.phone_e164 ? inv.customer.name : ""),
     pet: petName,
     number: cn.credit_no,
     invoice: inv.invoice_no,

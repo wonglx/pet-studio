@@ -1,12 +1,13 @@
 "use client"
 
-import { ReceiptText, Undo2 } from "lucide-react"
+import { ReceiptText, Undo2, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
 import { PetPicker } from "@/components/bookings/new-booking/pet-picker"
-import { BillCard, type BillCustomer } from "@/components/checkout/bill-card"
+import { BillCard, WALK_IN_ID, type BillCustomer } from "@/components/checkout/bill-card"
+import { FormError } from "@/components/common/field"
 import { ItemCatalog, type CatalogItem, type CheckoutSize } from "@/components/checkout/item-catalog"
 import { CreditNoteView } from "@/components/checkout/credit-note-view"
 import { PastReceiptsDialog } from "@/components/checkout/past-receipts-dialog"
@@ -15,6 +16,7 @@ import { RefundDialog } from "@/components/checkout/refund-dialog"
 import { useStaff } from "@/components/staff/staff-provider"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
   getBooking,
@@ -46,6 +48,7 @@ import { WhatsAppSendButton } from "@/components/whatsapp/send-button"
 import { useMessageSetup } from "@/components/whatsapp/use-message-setup"
 import { klDate } from "@/lib/time"
 import { formatMoney } from "@/lib/format"
+import { toE164 } from "@/lib/phone"
 import type { PetSize } from "@/lib/pets"
 
 /** Cats have no size of their own in Checkout: show "Other services". */
@@ -116,6 +119,10 @@ export function CheckoutScreen() {
   const [lines, setLines] = useState<BillLine[]>([])
   const [method, setMethod] = useState<PaymentMethod | null>(null)
   const [choosing, setChoosing] = useState(false)
+  // Walk-in: optional name and phone (a phone saves them as a customer)
+  const [walkInOpen, setWalkInOpen] = useState(false)
+  const [walkInForm, setWalkInForm] = useState({ name: "", phone: "" })
+  const [walkInError, setWalkInError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -199,7 +206,16 @@ export function CheckoutScreen() {
     setBusy(true)
     setError(null)
     try {
-      const id = await recordPayment({ bookingId: booking?.id ?? null, customerId: shownCustomer.id, lines, method, sendReceipt: false })
+      const walkIn = shownCustomer.id === WALK_IN_ID
+      const id = await recordPayment({
+        bookingId: booking?.id ?? null,
+        customerId: walkIn ? null : shownCustomer.id,
+        lines,
+        method,
+        sendReceipt: false,
+        walkinName: walkIn ? walkInForm.name.trim() || null : null,
+        walkinPhone: walkIn ? shownCustomer.phone_e164 : null,
+      })
       const invoice = await getInvoice(id)
       setStockVersion((v) => v + 1)
       setConfirming(false)
@@ -258,6 +274,7 @@ export function CheckoutScreen() {
     setSizeChosen(false)
     setBooking(null)
     setCustomer(null)
+    setWalkInForm({ name: "", phone: "" })
     setLines([])
     setMethod(null)
     setError(null)
@@ -275,7 +292,7 @@ export function CheckoutScreen() {
           invoice={receipt.invoice}
           actions={
             <>
-              {messages ? (
+              {messages && receipt.invoice.customer.phone_e164 ? (
                 <WhatsAppSendButton
                   className="w-full sm:basis-full"
                   phone={receipt.invoice.customer.phone_e164}
@@ -316,7 +333,7 @@ export function CheckoutScreen() {
           onOpenCreditNote={setCreditNoteId}
           actions={
             <>
-              {messages ? (
+              {messages && receipt.invoice.customer.phone_e164 ? (
                 <WhatsAppSendButton
                   className="w-full sm:basis-full"
                   phone={receipt.invoice.customer.phone_e164}
@@ -407,6 +424,19 @@ export function CheckoutScreen() {
             <DialogTitle>Choose customer</DialogTitle>
             <DialogDescription>Search by pet, owner or phone.</DialogDescription>
           </DialogHeader>
+          <Button
+            variant="outline"
+            className="justify-start"
+            onClick={() => {
+              setChoosing(false)
+              setWalkInError(null)
+              setWalkInOpen(true)
+            }}
+          >
+            <UserRound className="size-[18px]" strokeWidth={1.75} />
+            Walk-in customer
+            <span className="ml-auto text-[13px] font-normal text-muted-foreground">No profile needed</span>
+          </Button>
           <PetPicker
             pets={pets}
             recentIds={[]}
@@ -418,6 +448,57 @@ export function CheckoutScreen() {
             }}
             onAddNew={() => router.push("/customers")}
           />
+        </DialogContent>
+      </Dialog>
+
+      {/* Walk-in: name and phone are optional */}
+      <Dialog open={walkInOpen} onOpenChange={setWalkInOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Walk-in customer</DialogTitle>
+            <DialogDescription className="text-[14px]">
+              Both are optional. With a phone number they are saved as a customer, so you can send the receipt and book them next time.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="flex flex-col gap-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const phone = walkInForm.phone.trim() ? toE164(walkInForm.phone) : null
+              if (walkInForm.phone.trim() && !phone) {
+                setWalkInError("Check the phone number, e.g. 012-345 6789.")
+                return
+              }
+              setCustomer({
+                id: WALK_IN_ID,
+                name: walkInForm.name.trim() || "Walk-in",
+                phone_e164: phone,
+                member_level: "none",
+              })
+              setWalkInOpen(false)
+            }}
+          >
+            <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+              Name (optional)
+              <Input value={walkInForm.name} onChange={(e) => setWalkInForm({ ...walkInForm, name: e.target.value })} placeholder="e.g. Ms Lim" />
+            </label>
+            <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+              Phone (optional)
+              <Input
+                inputMode="tel"
+                value={walkInForm.phone}
+                onChange={(e) => setWalkInForm({ ...walkInForm, phone: e.target.value })}
+                placeholder="012-345 6789"
+              />
+            </label>
+            <FormError message={walkInError} />
+            <DialogFooter>
+              <Button type="button" variant="secondary" onClick={() => setWalkInOpen(false)}>
+                Back
+              </Button>
+              <Button type="submit">Use walk-in</Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 

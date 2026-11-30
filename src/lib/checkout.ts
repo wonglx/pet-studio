@@ -51,11 +51,19 @@ export type Invoice = {
   total: number
   payment_method: PaymentMethod
   paid_at: string
-  customer: { id: string; name: string; phone_e164: string }
+  /** Walk-ins without a phone point at the shared "Walk-in" customer (no phone) */
+  customer: { id: string; name: string; phone_e164: string | null }
+  /** Name typed for a walk-in, if any */
+  walkin_name: string | null
   invoice_lines: InvoiceLine[]
   /** Refunds of this invoice (credit notes), oldest first */
   credit_notes: CreditNote[]
   booking: { pet: { name: string } | null } | null
+}
+
+/** Who a receipt is for: the customer, or "Ali (walk-in)" / "Walk-in". */
+export function invoiceCustomerName(inv: { customer: { name: string }; walkin_name: string | null }): string {
+  return inv.walkin_name ? `${inv.walkin_name} (walk-in)` : inv.customer.name
 }
 
 /** Money rounded to sen, as the database does. */
@@ -80,7 +88,7 @@ export async function getMemberDiscounts(): Promise<Record<MemberLevel, number>>
 }
 
 const INVOICE_SELECT =
-  "id, invoice_no, booking_id, subtotal, discount, total, payment_method, paid_at, " +
+  "id, invoice_no, booking_id, subtotal, discount, total, payment_method, paid_at, walkin_name, " +
   "customer:customer_id(id, name, phone_e164), invoice_lines(id, line_no, description, qty, unit_price, amount, service_id, service:service_id(kind)), " +
   "credit_notes!credit_notes_invoice_id_fkey(id, credit_no, amount, refund_method, reason, note, restocked, refunded_at, " +
   "credit_note_lines(invoice_line_id, line_no, description, qty, amount)), " +
@@ -118,7 +126,8 @@ export type InvoiceSummary = {
   total: number
   paid_at: string
   payment_method: PaymentMethod
-  customer: { name: string; phone_e164: string }
+  customer: { name: string; phone_e164: string | null }
+  walkin_name: string | null
   credit_notes: { amount: number }[]
 }
 
@@ -130,7 +139,7 @@ export async function listRecentInvoices(search = "", limit = 60): Promise<Invoi
   let q = getSupabase()
     .from("invoices")
     .select(
-      `id, invoice_no, total, paid_at, payment_method, customer:customer_id${byCustomer ? "!inner" : ""}(name, phone_e164), credit_notes!credit_notes_invoice_id_fkey(amount)`
+      `id, invoice_no, total, paid_at, payment_method, walkin_name, customer:customer_id${byCustomer ? "!inner" : ""}(name, phone_e164), credit_notes!credit_notes_invoice_id_fkey(amount)`
     )
     .order("invoice_no", { ascending: false })
     .limit(limit)
@@ -151,10 +160,14 @@ export async function listRecentInvoices(search = "", limit = 60): Promise<Invoi
 /** Record that the customer paid. Returns the new invoice id. */
 export async function recordPayment(input: {
   bookingId: string | null
-  customerId: string
+  /** null = walk-in */
+  customerId: string | null
   lines: BillLine[]
   method: PaymentMethod
   sendReceipt: boolean
+  /** Walk-in only: optional name, and phone (E.164) to save them as a customer */
+  walkinName?: string | null
+  walkinPhone?: string | null
 }): Promise<string> {
   const { data, error } = await getSupabase().rpc("record_payment", {
     p_booking_id: input.bookingId,
@@ -163,6 +176,8 @@ export async function recordPayment(input: {
     p_lines: orderLines(input.lines).map(({ description, qty, unit_price, service_id }) => ({ description, qty, unit_price, service_id: service_id ?? null })),
     p_payment_method: input.method,
     p_send_receipt: input.sendReceipt,
+    p_walkin_name: input.walkinName ?? null,
+    p_walkin_phone: input.walkinPhone ?? null,
   })
   if (error) throw error
   return data as string

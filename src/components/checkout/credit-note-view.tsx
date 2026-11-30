@@ -1,9 +1,9 @@
 import { Undo2 } from "lucide-react"
 
 import { ShopLogo } from "@/components/layout/shop-logo"
-import { PAYMENT_LABEL, type Invoice } from "@/lib/checkout"
+import { PAYMENT_LABEL, invoiceCustomerName, type Invoice } from "@/lib/checkout"
 import { formatDay, formatMoney, formatTime } from "@/lib/format"
-import { formatPhone } from "@/lib/phone"
+import { phoneText } from "@/lib/phone"
 import { REFUND_REASON_LABEL, type CreditNote } from "@/lib/refunds"
 
 /** A credit note: the refund document. The invoice it refunds stays as it was. */
@@ -20,7 +20,7 @@ export function CreditNoteView({ creditNote: cn, invoice, actions }: { creditNot
           <Undo2 className="size-5" /> Refunded · {PAYMENT_LABEL[cn.refund_method]}
         </p>
         <p className="text-[13px] text-muted-foreground">
-          {formatDay(cn.refunded_at)}, {formatTime(cn.refunded_at)} · {invoice.customer.name} · {formatPhone(invoice.customer.phone_e164)}
+          {formatDay(cn.refunded_at)}, {formatTime(cn.refunded_at)} · {[invoiceCustomerName(invoice), phoneText(invoice.customer.phone_e164)].filter(Boolean).join(" · ")}
         </p>
       </div>
       <ul className="flex flex-col border-t border-dashed border-border pt-3 text-[14px]">

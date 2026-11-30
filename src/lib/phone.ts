@@ -30,6 +30,11 @@ export function formatPhone(e164: string): string {
   return local
 }
 
+/** Shown phone, or "" when there is none (walk-ins). */
+export function phoneText(e164: string | null | undefined): string {
+  return e164 ? formatPhone(e164) : ""
+}
+
 /** Link that opens a WhatsApp chat with this number (no API, just the WhatsApp app). */
 export function whatsappLink(e164: string): string {
   return `https://wa.me/${e164.replace(/\D/g, "")}`
