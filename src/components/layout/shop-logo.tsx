@@ -3,8 +3,8 @@ import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 /**
- * Round shop logo. `public/logo.svg` is a placeholder (blue paw print) —
- * replace that file with Joey's real logo and every screen updates.
+ * Round shop logo: a cartoon Pomeranian (`public/logo.svg`). To change it,
+ * replace that file (and the PNG icons) and every screen updates.
  */
 export function ShopLogo({ size = 84, className }: { size?: number; className?: string }) {
   return (
