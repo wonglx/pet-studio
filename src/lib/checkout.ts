@@ -139,9 +139,15 @@ export async function getInvoice(id: string): Promise<Invoice | null> {
   return tidy(data as unknown as Invoice | null)
 }
 
-/** The invoice of a booking, if it is already paid. */
+/** The latest invoice of a booking, if it is already paid. (A hotel stay made longer after paying has a second one.) */
 export async function getBookingInvoice(bookingId: string): Promise<Invoice | null> {
-  const { data, error } = await getSupabase().from("invoices").select(INVOICE_SELECT).eq("booking_id", bookingId).maybeSingle()
+  const { data, error } = await getSupabase()
+    .from("invoices")
+    .select(INVOICE_SELECT)
+    .eq("booking_id", bookingId)
+    .order("paid_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()
   if (error) throw error
   return tidy(data as unknown as Invoice | null)
 }

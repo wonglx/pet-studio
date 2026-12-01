@@ -287,10 +287,16 @@ message_log(id, booking_id, to_phone, template, status['queued','sent','failed']
   is counted the same way ("Late 2 times").
 
 ### Changing the time (customer late, leaving early, staying longer) — added on request
-- Booking details › **Change time** (any unlocked staff; not for cancelled, checked-out or paid bookings). RPC `change_booking_time`.
+- Booking details › **Change time** (any unlocked staff). Baths: not for cancelled or paid ones. Hotel stays: any time except
+  cancelled, **also after they are paid / checked out**. RPC `change_booking_time`.
 - Bath: quick chips **+15 min · +30 min · +1 hour · Other time…** (date + start); length and staff stay the same. Warn (don't block)
   if the staff member has another bath then. A started bath goes back to **Confirmed**.
-- Hotel: **− 1 night (leave early) · + 1 night (stay longer)** or pick dates. Once checked in, only the check-out can change.
+- Hotel: **− 1 night (leave early) · + 1 night (stay longer)** or pick dates **and times** (check-out after the set time adds a night).
+  Once checked in (or paid), only the check-out can change.
+- Extending a **paid** stay (added on request): the first receipt never changes. `bookings.paid_nights` holds the nights paid;
+  the stay goes back to Checked in and details show "To pay · N extra nights" with a **Pay extra** button. Checkout then bills only
+  the extra nights on a new receipt (`record_payment` allows a second invoice for a hotel stay only while `nights > paid_nights`).
+  A paid stay made shorter shows a note to use **Refund** on the receipt.
   Nights and room price are worked out again; the room can't be extended into another pet's stay (overlap rule).
 - Reason chips: Customer late · Customer asked · Shop's choice · Other. The first move saves `original_start_at` / `original_end_at`
   (details show "Moved from 14:00 · Customer late"); `moved_at`, `moved_by`, `move_reason` hold the last move.

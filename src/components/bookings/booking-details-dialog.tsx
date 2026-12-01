@@ -20,6 +20,8 @@ import {
   MOVE_REASON_LABEL,
   bookingErrorMessage,
   bookingTotal,
+  extraNightsOwed,
+  nightsOverpaid,
   restoreBooking,
   setBookingStatus,
   statusText,
@@ -78,8 +80,14 @@ export function BookingDetailsDialog({
 
   const b = booking
   const paid = Boolean(b && b.invoices?.length)
-  // Started bookings can still be moved; done-but-unpaid baths can still be cancelled
-  const canMove = Boolean(b && !paid && ["pending", "confirmed", "in_progress"].includes(b.status))
+  // Started bookings can still be moved; done-but-unpaid baths can still be cancelled.
+  // Hotel stays can be changed or extended any time, even after they are paid / checked out.
+  const canMove = Boolean(
+    b && (b.kind === "hotel" ? b.status !== "cancelled" : !paid && ["pending", "confirmed", "in_progress"].includes(b.status))
+  )
+  const owed = b ? extraNightsOwed(b) : 0
+  const overpaid = b ? nightsOverpaid(b) : 0
+  const perNight = b && b.nights ? Number(b.base_price) / b.nights : 0
   const canCancel = Boolean(b && !paid && ["pending", "confirmed", "in_progress", "done"].includes(b.status))
   return (
     <>
@@ -159,7 +167,26 @@ export function BookingDetailsDialog({
                 <Row label={<span className="font-bold text-foreground">Total</span>}>
                   <span className="font-bold">{formatMoney(bookingTotal(b))}</span>
                 </Row>
+                {owed > 0 ? (
+                  <Row label={<span className="font-semibold text-warn">To pay</span>}>
+                    <span className="font-semibold text-warn">
+                      {owed} extra night{owed > 1 ? "s" : ""} · {formatMoney(perNight * owed)}
+                    </span>
+                  </Row>
+                ) : null}
               </dl>
+
+              {owed > 0 ? (
+                <p className="rounded-xl bg-warn-soft px-3.5 py-2.5 text-[13px] text-warn">
+                  {b.paid_nights} night{(b.paid_nights ?? 0) > 1 ? "s" : ""} already paid. The stay is now longer, so press{" "}
+                  <b>Pay extra</b> for the other {owed} night{owed > 1 ? "s" : ""}. It goes on a new receipt.
+                </p>
+              ) : overpaid > 0 ? (
+                <p className="rounded-xl bg-accent px-3.5 py-2.5 text-[13px] text-accent-foreground">
+                  {b.paid_nights} nights were paid but the stay is now {b.nights ?? 1} night{(b.nights ?? 1) > 1 ? "s" : ""}. To give money
+                  back, open the receipt (Checkout) and press <b>Refund</b>.
+                </p>
+              ) : null}
 
               {/* WhatsApp: opens the chat with the message ready; staff press Send */}
               {b.status !== "cancelled" && messages ? (
@@ -211,7 +238,7 @@ export function BookingDetailsDialog({
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <Button
                   variant="secondary"
-                  disabled={b.status === "cancelled" || b.status === "checked_out"}
+                  disabled={b.status === "cancelled" || b.status === "checked_out" || paid}
                   onClick={() => onEdit(b)}
                 >
                   <Pencil className="size-4" /> Edit
@@ -226,7 +253,7 @@ export function BookingDetailsDialog({
                 </Button>
                 <Button asChild variant="secondary">
                   <Link href={`/checkout?booking=${b.id}`}>
-                    <Receipt className="size-4" /> Checkout
+                    <Receipt className="size-4" /> {owed > 0 ? "Pay extra" : "Checkout"}
                   </Link>
                 </Button>
               </div>
