@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 
 import { FormError } from "@/components/common/field"
@@ -71,7 +72,9 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 
 function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; onSaved: () => void; onClose: () => void }) {
   const hotel = b.kind === "hotel"
-  const checkedIn = hotel && b.status === "in_progress"
+  const paid = Boolean(b.invoices?.length)
+  // Once the pet has arrived (checked in, or paid / checked out) only the check-out can change
+  const checkedIn = hotel && (b.status === "in_progress" || b.status === "checked_out" || paid)
   const length = minutes(klTime(b.end_at)) - minutes(klTime(b.start_at))
 
   // Bath: new date + start time
@@ -81,6 +84,8 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
   // Hotel: dates (check-in fixed once checked in)
   const [inDate, setInDate] = useState(klDate(b.start_at))
   const [outDate, setOutDate] = useState(klDate(b.end_at))
+  const [inTime, setInTime] = useState(klTime(b.start_at))
+  const [outTime, setOutTime] = useState(klTime(b.end_at))
 
   const [reason, setReason] = useState<MoveReason>(hotel ? "customer_asked" : "customer_late")
   const [notify, setNotify] = useState(true)
@@ -137,12 +142,15 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
 
   // Hotel: nights and price
   const checkOutStd = setup?.hotelTimes.check_out ?? "12:00"
-  const outTime = klTime(b.end_at)
-  const { nights } = hotelNights(inDate, outDate, outTime, checkOutStd)
+  const { nights, late } = hotelNights(inDate, outDate, outTime, checkOutStd)
   const perNight = Number(setup?.rooms.find((r) => r.id === b.room_id)?.room_type.price_per_night ?? 0)
-  const hotelStart = toIso(inDate, klTime(b.start_at))
+  const hotelStart = toIso(inDate, inTime)
   const hotelEnd = toIso(outDate, outTime)
   const roomTaken = Boolean(hotel && nextStayStart && hotelEnd > nextStayStart)
+  const endBeforeStart = hotel && hotelEnd <= hotelStart
+  // Paid stays: what changes for the money
+  const paidNights = paid ? (b.paid_nights ?? b.nights ?? 1) : 0
+  const extraNights = paid ? nights - paidNights : 0
 
   const newStart = hotel ? hotelStart : bathStart
   const newEnd = hotel ? hotelEnd : bathEnd
@@ -153,6 +161,10 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
       setError("Choose a new time first.")
       return
     }
+    if (endBeforeStart) {
+      setError("The check-out must be after the check-in.")
+      return
+    }
     if (roomTaken) {
       setError("The room is booked by another pet then. Choose an earlier check-out.")
       return
@@ -161,7 +173,14 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
     setError(null)
     try {
       await changeBookingTime(b.id, newStart, newEnd, hotel ? nights : null, reason)
-      if (notify) setSaved({ ...b, start_at: newStart, end_at: newEnd, nights: hotel ? nights : b.nights })
+      if (notify)
+        setSaved({
+          ...b,
+          start_at: newStart,
+          end_at: newEnd,
+          nights: hotel ? nights : b.nights,
+          base_price: hotel && perNight > 0 ? perNight * nights : b.base_price,
+        })
       else onSaved()
     } catch (err) {
       setError(bookingErrorMessage(err as { code?: string; message?: string }))
@@ -186,6 +205,13 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
             Send message on WhatsApp
           </WhatsAppSendButton>
         ) : null}
+        {extraNights > 0 ? (
+          <Button asChild variant="secondary">
+            <Link href={`/checkout?booking=${b.id}`}>
+              Pay {extraNights} extra night{extraNights > 1 ? "s" : ""} now
+            </Link>
+          </Button>
+        ) : null}
         <Button variant="secondary" onClick={onSaved}>
           Done
         </Button>
@@ -194,10 +220,10 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
   }
 
   const oldText = hotel
-    ? `${formatDay(b.start_at)} – ${formatDay(b.end_at)} · ${b.nights ?? 1} night${(b.nights ?? 1) > 1 ? "s" : ""}`
+    ? `${formatDay(b.start_at)} – ${formatDay(b.end_at)}, ${formatTime(b.end_at)} · ${b.nights ?? 1} night${(b.nights ?? 1) > 1 ? "s" : ""}`
     : `${formatTime(b.start_at)}–${formatTime(b.end_at)}`
   const newText = hotel
-    ? `${formatDay(hotelStart)} – ${formatDay(hotelEnd)} · ${nights} night${nights > 1 ? "s" : ""}`
+    ? `${formatDay(hotelStart)} – ${formatDay(hotelEnd)}, ${formatTime(hotelEnd)} · ${nights} night${nights > 1 ? "s" : ""}`
     : `${step === "pick" && bathDate !== klDate(b.start_at) ? `${formatDay(bathStart)}, ` : ""}${formatTime(bathStart)}–${formatTime(bathEnd)}`
 
   return (
@@ -207,8 +233,8 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
         <DialogDescription className="text-[14px]">
           {hotel
             ? checkedIn
-              ? `Room ${b.room?.code ?? ""} · checked in ${formatDay(b.start_at)} ${formatTime(b.start_at)}. Only the check-out can change now.`
-              : `Room ${b.room?.code ?? ""}. Change the check-in or check-out date.`
+              ? `Room ${b.room?.code ?? ""} · checked in ${formatDay(b.start_at)} ${formatTime(b.start_at)}. Change the check-out date or time.`
+              : `Room ${b.room?.code ?? ""}. Change the check-in or check-out date and time.`
             : `Same length (${length} min), same staff${b.staff ? ` (${b.staff.name})` : ""}.`}
         </DialogDescription>
       </DialogHeader>
@@ -229,16 +255,31 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
               + 1 night (stay longer)
             </Button>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-              Check-in date
-              <Input type="date" value={inDate} disabled={checkedIn} max={addDays(outDate, -1)} onChange={(e) => e.target.value && setInDate(e.target.value)} />
-            </label>
+          {checkedIn ? null : (
+            <div className="grid grid-cols-[1fr_auto] gap-3">
+              <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+                Check-in date
+                <Input type="date" value={inDate} max={outDate} onChange={(e) => e.target.value && setInDate(e.target.value)} />
+              </label>
+              <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+                Time
+                <Input type="time" step={1800} value={inTime} className="w-[128px]" onChange={(e) => e.target.value && setInTime(e.target.value)} />
+              </label>
+            </div>
+          )}
+          <div className="grid grid-cols-[1fr_auto] gap-3">
             <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
               Check-out date
-              <Input type="date" value={outDate} min={addDays(inDate, 1)} onChange={(e) => e.target.value && setOutDate(e.target.value)} />
+              <Input type="date" value={outDate} min={inDate} onChange={(e) => e.target.value && setOutDate(e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+              Time
+              <Input type="time" step={1800} value={outTime} className="w-[128px]" onChange={(e) => e.target.value && setOutTime(e.target.value)} />
             </label>
           </div>
+          {late ? (
+            <p className="text-[13px] text-muted-foreground">Check-out after {checkOutStd} counts as one more night.</p>
+          ) : null}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -278,6 +319,21 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
         </p>
       ) : null}
 
+      {hotel && paid && extraNights > 0 ? (
+        <p className="rounded-xl bg-warn-soft px-3.5 py-2.5 text-[13px] text-warn">
+          {paidNights} night{paidNights > 1 ? "s" : ""} already paid. The {extraNights} extra night{extraNights > 1 ? "s" : ""} (
+          {formatMoney(perNight * extraNights)}) are paid at Checkout on a new receipt.
+          {b.status === "checked_out" ? " The stay goes back to Checked in." : ""}
+        </p>
+      ) : null}
+      {hotel && paid && extraNights < 0 ? (
+        <p className="rounded-xl bg-accent px-3.5 py-2.5 text-[13px] text-accent-foreground">
+          {paidNights} nights were already paid. To give money back, open the receipt and press <b>Refund</b>.
+        </p>
+      ) : null}
+      {endBeforeStart ? (
+        <p className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-[13px] text-danger">The check-out must be after the check-in.</p>
+      ) : null}
       {roomTaken && nextStayStart ? (
         <p className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-[13px] text-danger">
           Room {b.room?.code} is booked from {formatDay(nextStayStart)}, so the stay can&apos;t go past that.
@@ -316,7 +372,7 @@ function ChangeTimeForm({ booking: b, onSaved, onClose }: { booking: Booking; on
         <Button type="button" variant="secondary" onClick={onClose}>
           Back
         </Button>
-        <Button type="button" onClick={save} disabled={busy || roomTaken}>
+        <Button type="button" onClick={save} disabled={busy || roomTaken || endBeforeStart}>
           {busy ? "Saving…" : "Save new time"}
         </Button>
       </DialogFooter>

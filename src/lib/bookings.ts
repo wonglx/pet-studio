@@ -57,6 +57,8 @@ export type Booking = {
   reminder_sent_at: string | null
   base_price: number
   nights: number | null
+  /** Hotel: nights already paid (a paid stay that got longer owes nights - paid_nights) */
+  paid_nights: number | null
   /** Bath bookings: which bath was chosen */
   bath_service_id: string | null
   bath: { id: string; name: string; duration_min: number | null } | null
@@ -134,7 +136,7 @@ export type PickPet = {
 
 const BOOKING_SELECT =
   "id, kind, status, start_at, end_at, staff_id, room_id, tag_color, notes, whatsapp_reminder, reminder_sent_at, " +
-  "base_price, nights, bath_service_id, cancel_reason, cancel_note, cancelled_at, original_start_at, original_end_at, move_reason, " +
+  "base_price, nights, paid_nights, bath_service_id, cancel_reason, cancel_note, cancelled_at, original_start_at, original_end_at, move_reason, " +
   "bath:bath_service_id(id, name, duration_min), " +
   "pet:pet_id(id, name, breed, species, size, allergies, behaviour_notes, avatar_icon, avatar_color), " +
   "customer:customer_id(id, name, phone_e164, member_level), " +
@@ -328,6 +330,18 @@ export function bathsFor(services: ServiceRow[], size: PetSize) {
 export function statusText(b: Pick<Booking, "status" | "reminder_sent_at">): string {
   const label = BOOKING_STATUS_LABEL[b.status]
   return b.status === "confirmed" && b.reminder_sent_at ? `${label} · Reminder sent` : label
+}
+
+/** Hotel stay that was paid and then made longer: the nights still to pay (0 = nothing owed). */
+export function extraNightsOwed(b: Pick<Booking, "kind" | "nights" | "paid_nights" | "invoices">): number {
+  if (b.kind !== "hotel" || !b.invoices?.length) return 0
+  return Math.max((b.nights ?? 1) - (b.paid_nights ?? b.nights ?? 1), 0)
+}
+
+/** Hotel stay that was paid and then made shorter: the nights paid but no longer used. */
+export function nightsOverpaid(b: Pick<Booking, "kind" | "nights" | "paid_nights" | "invoices">): number {
+  if (b.kind !== "hotel" || !b.invoices?.length || b.paid_nights == null) return 0
+  return Math.max(b.paid_nights - (b.nights ?? 1), 0)
 }
 
 export function bookingTotal(b: Pick<Booking, "base_price" | "booking_addons">): number {

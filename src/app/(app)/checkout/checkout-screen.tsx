@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
+  extraNightsOwed,
   getBooking,
   getBookingSetup,
   listPickPets,
@@ -77,6 +78,21 @@ function linesFromBooking(b: Booking, setup: BookingSetup): BillLine[] {
     lines.push({ key: `svc:${a.service.id}`, description: a.service.name, qty: 1, unit_price: Number(a.price), kind: "service", service_id: a.service.id })
   }
   return lines
+}
+
+/** A paid hotel stay that got longer: one line for the nights not paid yet. */
+function extraNightLines(b: Booking, owed: number, setup: BookingSetup): BillLine[] {
+  const nights = b.nights ?? 1
+  const room = setup.rooms.find((r) => r.code === b.room?.code)
+  return [
+    {
+      key: room ? `room:${room.room_type.id}` : "booking:base",
+      description: `Hotel · ${b.room?.code ?? ""}${room ? ` · ${room.room_type.label}` : ""} · extra night (per night)`,
+      qty: owed,
+      unit_price: Math.round((Number(b.base_price) / nights) * 100) / 100,
+      kind: "service",
+    },
+  ]
 }
 
 function customerFromPet(p: PickPet): BillCustomer {
@@ -165,13 +181,15 @@ export function CheckoutScreen() {
     Promise.all([getBooking(bookingId), getBookingInvoice(bookingId)])
       .then(([b, paid]) => {
         if (cancelled || !b) return
-        if (paid) {
+        const owed = extraNightsOwed(b)
+        if (paid && owed === 0) {
           setCreditNoteId(null)
           return setReceipt({ invoice: paid, justPaid: false, pet: b.pet.name })
         }
         setBooking(b)
         setSize(checkoutSize(b.pet.size))
-        setLines(linesFromBooking(b, setup))
+        // Paid stay made longer: only the extra nights (add-ons were on the first receipt)
+        setLines(paid ? extraNightLines(b, owed, setup) : linesFromBooking(b, setup))
         setCustomer({
           id: b.customer.id,
           name: b.customer.name,
@@ -386,6 +404,12 @@ export function CheckoutScreen() {
         <p className="rounded-lg bg-danger-soft px-3.5 py-3 text-[13px] text-danger">
           Could not load checkout. Check the internet connection and reload.
           <span className="mt-1 block text-[12px] opacity-80">Details: {loadError}</span>
+        </p>
+      ) : null}
+      {booking && extraNightsOwed(booking) > 0 ? (
+        <p className="rounded-lg bg-warn-soft px-3.5 py-3 text-[14px] text-warn">
+          {booking.pet.name}&apos;s stay was made longer after it was paid. This bill is only for the {extraNightsOwed(booking)} extra
+          night{extraNightsOwed(booking) > 1 ? "s" : ""}; the first receipt stays as it is.
         </p>
       ) : null}
       {booking?.status === "cancelled" ? (
