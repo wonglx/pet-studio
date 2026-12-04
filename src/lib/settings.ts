@@ -5,7 +5,14 @@ import type { PetSize } from "@/lib/pets"
 import { formatPhone } from "@/lib/phone"
 import { getSupabase } from "@/lib/supabase/client"
 
-export type ShopDetails = { name: string; tagline: string; phone_e164: string; address: string }
+export type ShopDetails = {
+  name: string
+  tagline: string
+  phone_e164: string
+  address: string
+  /** Company registration, e.g. "SSM 202603159930 (003861618-U)" — shown on receipts */
+  registration?: string
+}
 export type HotelTimes = { check_in: string; check_out: string }
 export type WhatsAppSettings = { reminder_send_time: string; reminder_days_before: number }
 export type MemberDiscounts = { vip: number; vvip: number }

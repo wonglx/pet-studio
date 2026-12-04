@@ -64,6 +64,8 @@ export type Invoice = {
   invoice_lines: InvoiceLine[]
   /** Refunds of this invoice (credit notes), oldest first */
   credit_notes: CreditNote[]
+  /** Who took the payment */
+  staff: { name: string } | null
   booking: { pet: { name: string } | null } | null
 }
 
@@ -119,7 +121,7 @@ const INVOICE_SELECT =
   "customer:customer_id(id, name, phone_e164), invoice_lines(id, line_no, description, qty, unit_price, amount, service_id, service:service_id(kind)), " +
   "credit_notes!credit_notes_invoice_id_fkey(id, credit_no, amount, refund_method, reason, note, restocked, refunded_at, " +
   "credit_note_lines(invoice_line_id, line_no, description, qty, amount)), " +
-  "booking:booking_id(pet:pet_id(name))"
+  "booking:booking_id(pet:pet_id(name)), staff:created_by(name)"
 
 /** Lines in receipt order, and refunds oldest first. */
 function tidy(inv: Invoice | null): Invoice | null {
